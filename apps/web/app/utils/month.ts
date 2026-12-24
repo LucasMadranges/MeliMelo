@@ -35,6 +35,14 @@ export const formatDate = (date: string) => dateFormatter.format(new Date(date))
 export const formatShortDate = (date: string) =>
     shortDateFormatter.format(new Date(date)).replace(/^1 /, '1er ')
 
+// Jour d'un instant précis, à l'heure de Paris comme dans les e-mails
+export const formatTimestamp = (timestamp: string) =>
+    formatShortDate(
+        new Date(timestamp).toLocaleDateString('sv-SE', {
+            timeZone: 'Europe/Paris',
+        })
+    )
+
 export function formatPeriod(start: string, end: string): string {
     const first = formatShortDate(start)
     const last = formatShortDate(end)

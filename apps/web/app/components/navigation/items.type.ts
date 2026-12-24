@@ -20,6 +20,7 @@ import {
     Refrigerator,
     ShoppingBasket,
     Trash,
+    UsersRound,
     UtensilsCrossed,
     type LucideIcon,
 } from '@lucide/vue'
@@ -34,6 +35,7 @@ interface LinkGroup {
     label: string
     color: string
     links: Link[]
+    adminOnly?: boolean
 }
 
 export const groups: LinkGroup[] = [
@@ -174,6 +176,18 @@ export const groups: LinkGroup[] = [
                 label: 'Adresses',
                 icon: Pin,
                 path: '/adresses',
+            },
+        ],
+    },
+    {
+        label: 'Administration',
+        color: 'var(--color-amber-soft)',
+        adminOnly: true,
+        links: [
+            {
+                label: 'Compte',
+                icon: UsersRound,
+                path: '/administration/comptes',
             },
         ],
     },

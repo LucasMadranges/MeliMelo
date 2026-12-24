@@ -1,6 +1,6 @@
 <template>
     <nav aria-label="Modules">
-        <section v-for="group in groups" :key="group.label">
+        <section v-for="group in visibleGroups" :key="group.label">
             <h2>{{ group.label }}</h2>
 
             <div class="tiles">
@@ -25,6 +25,12 @@
 
 <script setup lang="ts">
 import { groups } from './items.type'
+
+const me = useMe()
+
+const visibleGroups = computed(() =>
+    groups.filter(({ adminOnly }) => !adminOnly || me.value?.role === 'admin')
+)
 </script>
 
 <style scoped>

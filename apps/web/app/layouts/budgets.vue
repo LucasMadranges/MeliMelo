@@ -1,24 +1,18 @@
 <template>
     <main>
-        <header>
-            <div class="title">
-                <UiLink href="/" aria-label="Accueil">
+        <UiHeader :title="title">
+            <template #left>
+                <UiButtonBack v-if="isSettings" fallback="/budgets/suivi" />
+                <UiLink v-else href="/" aria-label="Accueil">
                     <House :size="20" />
                 </UiLink>
+            </template>
 
-                <h1>{{ title }}</h1>
-
-                <UiLink
-                    v-if="isSettings"
-                    href="/budgets/suivi"
-                    aria-label="Fermer les paramètres"
-                >
-                    <X :size="20" />
-                </UiLink>
-                <UiLink v-else :href="settingsPath" aria-label="Paramètres">
+            <template v-if="!isSettings" #right>
+                <UiLink :href="settingsPath" aria-label="Paramètres">
                     <Settings :size="20" />
                 </UiLink>
-            </div>
+            </template>
 
             <nav v-if="!isSettings" ref="navigation" aria-label="Budget">
                 <NuxtLink
@@ -29,14 +23,14 @@
                     {{ link.label }}
                 </NuxtLink>
             </nav>
-        </header>
+        </UiHeader>
 
         <slot />
     </main>
 </template>
 
 <script setup lang="ts">
-import { House, Settings, X } from '@lucide/vue'
+import { House, Settings } from '@lucide/vue'
 
 const settingsPath = '/budgets/parametres'
 const links = [
@@ -72,26 +66,6 @@ watch(() => route.path, showActiveLink, { flush: 'post' })
 <style scoped>
 main {
     min-height: 100dvh;
-
-    header {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-        background-color: var(--color-primary);
-        padding: calc(24px + env(safe-area-inset-top)) var(--page-margin) 0;
-    }
-
-    .title {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-
-        h1 {
-            font-size: var(--text-secondary-header);
-            font-weight: 600;
-        }
-    }
 
     nav {
         display: flex;

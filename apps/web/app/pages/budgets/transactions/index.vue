@@ -8,11 +8,7 @@
             :error="error || suiviError"
         />
 
-        <BudgetsList
-            v-for="group in groups"
-            :key="group.label"
-            :title="group.label"
-        >
+        <UiList v-for="group in groups" :key="group.label" :title="group.label">
             <BudgetsRow
                 v-for="transaction in group.items"
                 :key="transaction.id"
@@ -35,7 +31,7 @@
                     aria-label="Automatique"
                 />
             </BudgetsRow>
-        </BudgetsList>
+        </UiList>
 
         <BudgetsFormDialog
             :title="

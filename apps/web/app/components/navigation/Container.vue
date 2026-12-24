@@ -1,16 +1,16 @@
 <template>
     <section>
         <NuxtLink
-            class="navigation-link"
             v-for="(item, index) in links"
-            :to="item.path"
             :key="index"
+            class="navigation-link"
+            :to="item.path"
             :style="[
                 `background: linear-gradient(${item.gradient.join(', ')})`,
             ]"
         >
             <h3>{{ item.label }}</h3>
-            <component class="navigation-icon" :is="item.icon" />
+            <component :is="item.icon" class="navigation-icon" />
         </NuxtLink>
     </section>
 </template>

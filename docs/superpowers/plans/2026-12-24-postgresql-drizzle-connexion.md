@@ -33,32 +33,34 @@
 
 ## Fichiers
 
-| Fichier | Rôle |
-|---|---|
-| `docker-compose.dev-local.yml` | PostgreSQL en local |
-| `docker/postgres/init.sql` | Crée la base de test |
-| `apps/api/src/env.ts` | Charge le `.env` de la racine |
-| `apps/api/src/database/database.ts` | Connexion `db` |
-| `apps/api/src/database/schema.ts` | Réexporte toutes les tables |
-| `apps/api/src/database/auth.schema.ts` | Tables de Better Auth (générées) |
-| `apps/api/drizzle.config.ts`, `apps/api/drizzle/` | Configuration et migrations SQL |
-| `apps/api/src/modules/auth/auth.ts` | Configuration de Better Auth |
-| `apps/api/src/modules/me/` | Route `/api/me` |
-| `apps/api/src/scripts/create-user.ts` | Création d'un compte |
-| `apps/api/test/` | Préparation de Jest |
-| `apps/web/app/middleware/auth.global.ts` | Protège les pages |
-| `apps/web/app/pages/connexion.vue` | Page de connexion |
+| Fichier                                           | Rôle                             |
+| ------------------------------------------------- | -------------------------------- |
+| `docker-compose.dev-local.yml`                    | PostgreSQL en local              |
+| `docker/postgres/init.sql`                        | Crée la base de test             |
+| `apps/api/src/env.ts`                             | Charge le `.env` de la racine    |
+| `apps/api/src/database/database.ts`               | Connexion `db`                   |
+| `apps/api/src/database/schema.ts`                 | Réexporte toutes les tables      |
+| `apps/api/src/database/auth.schema.ts`            | Tables de Better Auth (générées) |
+| `apps/api/drizzle.config.ts`, `apps/api/drizzle/` | Configuration et migrations SQL  |
+| `apps/api/src/modules/auth/auth.ts`               | Configuration de Better Auth     |
+| `apps/api/src/modules/me/`                        | Route `/api/me`                  |
+| `apps/api/src/scripts/create-user.ts`             | Création d'un compte             |
+| `apps/api/test/`                                  | Préparation de Jest              |
+| `apps/web/app/middleware/auth.global.ts`          | Protège les pages                |
+| `apps/web/app/pages/connexion.vue`                | Page de connexion                |
 
 ---
 
 ### Task 1: PostgreSQL et Drizzle
 
 **Files:**
+
 - Create: `docker-compose.dev-local.yml`, `docker/postgres/init.sql`, `apps/api/src/env.ts`, `apps/api/src/database/database.ts`, `apps/api/src/database/schema.ts`, `apps/api/drizzle.config.ts`, `apps/api/test/setup-env.ts`
 - Modify: `.env.example`, `apps/api/package.json`, `apps/api/tsconfig.build.json`
 - Test: `apps/api/src/database/database.spec.ts`
 
 **Interfaces:**
+
 - Produces: `db` exporté par `src/database/database.ts` ; `db.$client.end()` ferme la connexion
 
 - [ ] **Step 1: Ajouter PostgreSQL**
@@ -141,23 +143,26 @@ Expected: `src` et `tsconfig.build.tsbuildinfo`, sans `drizzle.config.js`
 ### Task 2: Better Auth dans l'API
 
 **Files:**
+
 - Create: `apps/api/src/modules/auth/auth.ts`, `apps/api/src/database/auth.schema.ts`, `apps/api/drizzle/`, `apps/api/src/modules/me/me.controller.ts`, `apps/api/src/modules/me/me.module.ts`, `apps/api/test/global-setup.ts`
 - Modify: `apps/api/src/app.module.ts`, `apps/api/src/main.ts`, `apps/api/src/database/schema.ts`, `apps/api/package.json`
 - Test: `apps/api/src/modules/me/me.spec.ts`
 
 **Interfaces:**
+
 - Consumes: `db`
 - Produces:
-  - `createAuth(disableSignUp: boolean)` et `auth = createAuth(true)` dans `modules/auth/auth.ts`
-  - `GET /api/me` → `{ id: string, name: string }`, ou 401
-  - `POST /api/auth/sign-in/email` avec `{ email, password }`, `POST /api/auth/sign-out`
-  - Dans un contrôleur : `@Session() session: UserSession`, puis `session.user.id`
+    - `createAuth(disableSignUp: boolean)` et `auth = createAuth(true)` dans `modules/auth/auth.ts`
+    - `GET /api/me` → `{ id: string, name: string }`, ou 401
+    - `POST /api/auth/sign-in/email` avec `{ email, password }`, `POST /api/auth/sign-out`
+    - Dans un contrôleur : `@Session() session: UserSession`, puis `session.user.id`
 
 - [ ] **Step 1: Installer et configurer**
 
 Run: `pnpm add better-auth @better-auth/drizzle-adapter @thallesp/nestjs-better-auth && pnpm add -D auth`
 
 `auth.ts`, avec `betterAuth({...})` :
+
 - `baseURL: process.env.BETTER_AUTH_URL`, `secret: process.env.BETTER_AUTH_SECRET`
 - `trustedOrigins` : `TRUSTED_ORIGINS` découpé sur les virgules, sans valeur vide
 - `database: drizzleAdapter(db, { provider: 'pg' })`
@@ -212,11 +217,13 @@ Expected: PASS, 9 tests
 ### Task 3: Script de création de compte
 
 **Files:**
+
 - Create: `apps/api/src/scripts/create-user.ts`
 - Modify: `apps/api/package.json`
 - Test: `apps/api/src/scripts/create-user.spec.ts`
 
 **Interfaces:**
+
 - Consumes: `createAuth(false)`, `db`
 - Produces: `createUser(email: string, name: string, password: string): Promise<void>` ; commande `pnpm user:create`
 
@@ -260,10 +267,12 @@ Expected: `Compte créé pour ...`, puis `Un compte existe déjà avec cet e-mai
 ### Task 4: Connexion dans l'application
 
 **Files:**
+
 - Create: `apps/web/app/utils/auth.ts`, `apps/web/app/composables/me.type.ts`, `apps/web/app/composables/useMe.ts`, `apps/web/app/middleware/auth.global.ts`, `apps/web/app/pages/connexion.vue`
 - Modify: `apps/web/nuxt.config.ts`, `apps/web/app/pages/index.vue`, `apps/web/app/components/ui/Button.vue`, `apps/web/package.json`
 
 **Interfaces:**
+
 - Consumes: `GET /api/me`, `/api/auth/*`
 - Produces: `useMe(): Ref<Me | null>` avec `interface Me { id: string; name: string }` ; `authClient`
 
@@ -302,6 +311,7 @@ Expected: `502`, sans redirection
 - [ ] **Step 5: Vérifier dans le navigateur**
 
 Avec un compte de test créé à la tâche 3, en largeur téléphone (390 px) :
+
 1. `/budgets/suivi` sans connexion renvoie sur `/connexion`
 2. Un mauvais mot de passe affiche `E-mail ou mot de passe incorrect`
 3. La connexion mène à l'accueil, avec le bon nom

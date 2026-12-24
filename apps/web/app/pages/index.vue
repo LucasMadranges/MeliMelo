@@ -1,20 +1,22 @@
 <template>
-    <div class="home-content">
-        <h1>Notre bulle</h1>
+    <main>
+        <div class="home-content">
+            <h1>Notre bulle</h1>
 
-        <h2>Vendredi 16 octobre</h2>
+            <h2>Vendredi 16 octobre</h2>
 
-        <span>{{ me?.firstName }} {{ me?.lastName }}</span>
+            <span>{{ me?.firstName }} {{ me?.lastName }}</span>
 
-        <span>Météo</span>
+            <span>Météo</span>
 
-        <UiButton type="button" @click="signOut">
-            <LogOut />
-            Se déconnecter
-        </UiButton>
-    </div>
+            <UiButton type="button" @click="signOut">
+                <LogOut />
+                Se déconnecter
+            </UiButton>
+        </div>
 
-    <NavigationContainer />
+        <NavigationContainer />
+    </main>
 </template>
 
 <script setup lang="ts">

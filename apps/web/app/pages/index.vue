@@ -4,13 +4,33 @@
 
         <h2>Vendredi 16 octobre</h2>
 
-        <span>Lucas Madranges - Laure Everwyn</span>
+        <span>{{ me?.name }}</span>
 
         <span>Météo</span>
+
+        <UiButton type="button" @click="signOut">
+            <LogOut />
+            Se déconnecter
+        </UiButton>
     </div>
 
     <NavigationContainer />
 </template>
+
+<script setup lang="ts">
+import { LogOut } from '@lucide/vue'
+
+const me = useMe()
+
+const signOut = async () => {
+    const { error } = await authClient.signOut()
+
+    if (error) return
+
+    me.value = null
+    await navigateTo('/connexion')
+}
+</script>
 
 <style scoped>
 .home-content {

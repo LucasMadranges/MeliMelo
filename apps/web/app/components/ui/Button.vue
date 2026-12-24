@@ -7,7 +7,7 @@
 <script setup lang="ts">
 defineProps<{
     type: string
-    href: string
+    href?: string
 }>()
 </script>
 
@@ -20,6 +20,8 @@ button {
     padding: 6px 12px;
     font-size: 16px;
     text-decoration: none;
+    width: fit-content;
+    cursor: pointer;
 
     display: flex;
     align-items: center;

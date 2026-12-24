@@ -4,7 +4,7 @@
 
         <h2>Vendredi 16 octobre</h2>
 
-        <span>{{ me?.name }}</span>
+        <span>{{ me?.firstName }} {{ me?.lastName }}</span>
 
         <span>Météo</span>
 

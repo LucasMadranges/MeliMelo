@@ -14,6 +14,12 @@ export const createAuth = (disableSignUp: boolean) =>
             .filter(Boolean),
         database: drizzleAdapter(db, { provider: 'pg' }),
         emailAndPassword: { enabled: true, disableSignUp },
+        user: {
+            additionalFields: {
+                firstName: { type: 'string', required: true },
+                lastName: { type: 'string', required: true },
+            },
+        },
         // Better Auth désactive cette protection quand NODE_ENV vaut test
         advanced: { disableOriginCheck: false },
         session: { expiresIn: 30 * DAY, updateAge: DAY },

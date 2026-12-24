@@ -17,7 +17,7 @@
         "test:watch": "vitest",
         "db:generate": "drizzle-kit generate",
         "db:migrate": "drizzle-kit migrate",
-        "user:create": "nest build && node dist/src/scripts/create-user"
+        "user:create": "ts-node src/scripts/create-user.ts"
     },
     "dependencies": {
         "@better-auth/drizzle-adapter": "^1.7.31",

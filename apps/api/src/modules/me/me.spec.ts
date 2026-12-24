@@ -41,7 +41,13 @@ describe('me', () => {
 
         await db.delete(user)
         await createAuth(false).api.signUpEmail({
-            body: { email, password, name: 'Alice' },
+            body: {
+                email,
+                password,
+                name: 'Alice Durand',
+                firstName: 'Alice',
+                lastName: 'Durand',
+            },
         })
     })
 
@@ -108,7 +114,8 @@ describe('me', () => {
         expect(response.status).toBe(200)
         expect(response.body).toEqual({
             id: expect.any(String) as string,
-            name: 'Alice',
+            firstName: 'Alice',
+            lastName: 'Durand',
         })
     })
 

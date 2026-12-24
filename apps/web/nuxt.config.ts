@@ -34,6 +34,8 @@ export default defineNuxtConfig({
     devServer: {
         host: '0.0.0.0',
     },
+    // Adresse du Mac sur le réseau local (nom-du-mac.local)
+    vite: { server: { allowedHosts: ['.local'] } },
     routeRules: {
         '/api/**': {
             proxy: `${process.env.API_URL ?? 'http://127.0.0.1:4000'}/api/**`,

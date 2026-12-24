@@ -39,3 +39,20 @@ export function getSky(code: number, isDay: boolean): Sky {
 
     return { label, icon: isDay ? icon : (nightIcon ?? icon) }
 }
+
+const weekdayFormatter = new Intl.DateTimeFormat('fr-FR', {
+    weekday: 'short',
+    timeZone: 'UTC',
+})
+
+export function getDayLabel(date: string, today: string): string {
+    if (date === today) return 'Auj.'
+
+    const yesterday = new Date(today)
+    yesterday.setUTCDate(yesterday.getUTCDate() - 1)
+    if (date === yesterday.toISOString().slice(0, 10)) return 'Hier'
+
+    const label = weekdayFormatter.format(new Date(date))
+
+    return label.charAt(0).toUpperCase() + label.slice(1)
+}

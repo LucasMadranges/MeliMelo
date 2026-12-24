@@ -8,15 +8,30 @@ vi.mock('openmeteo')
 const MINUTE = 60 * 1000
 const fetchWeather = vi.mocked(fetchWeatherApi)
 
+const midnight = Date.UTC(2027, 0, 11, 23) / 1000
+
 // Réponse d'Open-Meteo, dans l'ordre des mesures demandées
-const answer = (...values: number[]) =>
+const answer = (current: number[], daily: number[][]) =>
     [
         {
+            utcOffsetSeconds: () => 3600,
             current: () => ({
-                variables: (index: number) => ({ value: () => values[index] }),
+                variables: (index: number) => ({ value: () => current[index] }),
+            }),
+            daily: () => ({
+                time: () => BigInt(midnight),
+                variables: (index: number) => ({
+                    valuesArray: () => new Float32Array(daily[index]),
+                }),
             }),
         },
     ] as unknown as Awaited<ReturnType<typeof fetchWeatherApi>>
+
+const days = [
+    [3, 61],
+    [7.4, 8.6],
+    [-0.3, -2.7],
+]
 
 describe('WeatherService', () => {
     let service: WeatherService
@@ -25,7 +40,7 @@ describe('WeatherService', () => {
         vi.useFakeTimers()
         vi.stubEnv('WEATHER_LATITUDE', '48.85')
         vi.stubEnv('WEATHER_LONGITUDE', '2.35')
-        fetchWeather.mockReset().mockResolvedValue(answer(8.4, 2, 1))
+        fetchWeather.mockReset().mockResolvedValue(answer([8.4, 2, 1], days))
         service = new WeatherService(new Logger())
         vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {})
     })
@@ -41,15 +56,21 @@ describe('WeatherService', () => {
             temperature: 8,
             code: 2,
             isDay: true,
+            days: [
+                { date: '2027-01-12', code: 3, max: 7, min: 0 },
+                { date: '2027-01-13', code: 61, max: 9, min: -3 },
+            ],
         })
         expect(fetchWeather.mock.lastCall![1]).toMatchObject({
             latitude: '48.85',
             longitude: '2.35',
+            past_days: 1,
+            forecast_days: 6,
         })
     })
 
     it("n'affiche jamais -0 °C", async () => {
-        fetchWeather.mockResolvedValue(answer(-0.3, 71, 0))
+        fetchWeather.mockResolvedValue(answer([-0.3, 71, 0], days))
 
         expect((await service.getWeather())?.temperature).toBe(0)
     })

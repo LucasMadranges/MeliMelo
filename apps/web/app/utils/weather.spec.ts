@@ -1,6 +1,6 @@
 import { CloudRain, CloudSun, Moon, Sun } from '@lucide/vue'
 import { expect, it } from 'vitest'
-import { getSky } from './weather'
+import { getDayLabel, getSky } from './weather'
 
 it.each([
     [0, 'ciel dégagé'],
@@ -24,4 +24,13 @@ it('remplace le soleil par la lune la nuit', () => {
     expect(getSky(0, false).icon).toBe(Moon)
     expect(getSky(2, true).icon).toBe(CloudSun)
     expect(getSky(63, false).icon).toBe(CloudRain)
+})
+
+it('nomme les jours par rapport à aujourd’hui', () => {
+    const today = '2027-01-01'
+
+    expect(getDayLabel('2026-12-31', today)).toBe('Hier')
+    expect(getDayLabel('2027-01-01', today)).toBe('Auj.')
+    expect(getDayLabel('2027-01-02', today)).toBe('Sam.')
+    expect(getDayLabel('2027-01-06', today)).toBe('Mer.')
 })

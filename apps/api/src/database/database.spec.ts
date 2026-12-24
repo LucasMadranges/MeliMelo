@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm'
+import { afterAll, describe, expect, it } from 'vitest'
 import { db } from './database'
 
 describe('database', () => {

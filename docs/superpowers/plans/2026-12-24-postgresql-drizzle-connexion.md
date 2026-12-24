@@ -10,6 +10,8 @@
 
 **Spec:** tickets GitHub #16 (Connexion) et #2 (Docker, uniquement la partie PostgreSQL).
 
+> **Mise à jour :** les tests de l'API utilisent uniquement **Vitest**. Les passages sur Jest ci-dessous sont remplacés par `apps/api/vitest.config.mts`.
+
 ## Global Constraints
 
 - Style : 4 espaces, pas de point-virgule, guillemets simples (`.prettierrc`)

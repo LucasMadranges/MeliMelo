@@ -14,6 +14,11 @@ export const user = pgTable('user', {
         .notNull(),
     firstName: text('first_name').notNull(),
     lastName: text('last_name').notNull(),
+    role: text('role', { enum: ['admin', 'member'] })
+        .default('member')
+        .notNull(),
+    // Rempli tant que le mot de passe temporaire n'a pas été remplacé
+    invitedAt: timestamp('invited_at'),
 })
 
 export const session = pgTable(

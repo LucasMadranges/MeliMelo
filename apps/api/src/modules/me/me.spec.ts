@@ -1,9 +1,8 @@
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { createTestApp, type TestApp } from '../../../test/app'
+import { createTestApp, createTestUser, type TestApp } from '../../../test/app'
 import { db } from '../../database/database'
 import { session, user } from '../../database/schema'
-import { createAuth } from '../auth/auth'
 
 const email = 'alice@test.fr'
 const password = 'motdepasse-test'
@@ -31,15 +30,7 @@ describe('me', () => {
         app = await createTestApp()
 
         await db.delete(user)
-        await createAuth(false).api.signUpEmail({
-            body: {
-                email,
-                password,
-                name: 'Alice Durand',
-                firstName: 'Alice',
-                lastName: 'Durand',
-            },
-        })
+        await createTestUser('Alice')
     })
 
     afterAll(async () => {
@@ -108,6 +99,8 @@ describe('me', () => {
             email,
             firstName: 'Alice',
             lastName: 'Durand',
+            role: 'member',
+            mustChangePassword: false,
         })
     })
 

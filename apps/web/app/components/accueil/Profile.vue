@@ -15,34 +15,13 @@
             <span>{{ me?.email }}</span>
         </div>
 
-        <p v-if="hasError" class="error" role="alert">
-            Déconnexion impossible, réessaie plus tard
-        </p>
-
-        <UiButton look="secondary" @click="signOut">Se déconnecter</UiButton>
+        <AccueilSignOut />
     </UiDialog>
 </template>
 
 <script setup lang="ts">
 const me = useMe()
 const isOpen = ref(false)
-const hasError = ref(false)
-
-const signOut = async () => {
-    hasError.value = false
-
-    try {
-        const { error } = await authClient.signOut()
-
-        if (error) throw error
-    } catch {
-        hasError.value = true
-        return
-    }
-
-    me.value = null
-    await navigateTo('/connexion')
-}
 </script>
 
 <style scoped>
@@ -73,11 +52,5 @@ img {
         color: var(--color-text-soft);
         font-size: var(--text-note);
     }
-}
-
-.error {
-    color: var(--color-error);
-    font-size: var(--text-note);
-    text-align: center;
 }
 </style>

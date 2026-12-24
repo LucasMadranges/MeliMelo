@@ -9,7 +9,11 @@
             <AccueilProfile />
         </header>
 
-        <NavigationContainer class="modules" />
+        <div class="content">
+            <AccueilWeather />
+            <NavigationContainer />
+            <AccueilSignOut />
+        </div>
     </main>
 </template>
 
@@ -43,7 +47,10 @@ main {
         }
     }
 
-    .modules {
+    .content {
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
         padding: 24px var(--page-margin) var(--bottom-margin);
     }
 }

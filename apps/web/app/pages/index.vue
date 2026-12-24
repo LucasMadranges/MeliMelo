@@ -1,12 +1,16 @@
 <template>
     <main>
         <header>
-            <div>
-                <h1>Bonjour {{ me?.firstName }}</h1>
-                <p>{{ formatDate(getToday()) }}</p>
+            <div class="identity">
+                <div>
+                    <h1>Bonjour {{ me?.firstName }}</h1>
+                    <p class="date">{{ formatDate(getToday()) }}</p>
+                </div>
+
+                <AccueilProfile />
             </div>
 
-            <AccueilProfile />
+            <AccueilWeather />
         </header>
 
         <NavigationContainer class="modules" />
@@ -21,24 +25,30 @@ const me = useMe()
 main {
     header {
         display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
+        flex-direction: column;
+        gap: 20px;
 
         background-color: var(--color-primary);
         border-bottom-left-radius: var(--radius-panel);
         border-bottom-right-radius: var(--radius-panel);
         padding: calc(24px + env(safe-area-inset-top)) var(--page-margin) 24px;
 
-        div {
-            min-width: 0;
+        .identity {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+
+            div {
+                min-width: 0;
+            }
         }
 
         h1 {
             overflow-wrap: anywhere;
         }
 
-        p::first-letter {
+        .date::first-letter {
             text-transform: uppercase;
         }
     }

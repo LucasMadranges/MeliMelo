@@ -1,0 +1,27 @@
+import { CloudRain, CloudSun, Moon, Sun } from '@lucide/vue'
+import { expect, it } from 'vitest'
+import { getSky } from './weather'
+
+it.each([
+    [0, 'ciel dégagé'],
+    [2, 'éclaircies'],
+    [3, 'couvert'],
+    [45, 'brouillard'],
+    [53, 'bruine'],
+    [63, 'pluie'],
+    [67, 'pluie verglaçante'],
+    [75, 'neige'],
+    [81, 'averses'],
+    [86, 'averses de neige'],
+    [95, 'orage'],
+    [99, 'orage'],
+])('traduit le code %i en « %s »', (code, label) => {
+    expect(getSky(code, true).label).toBe(label)
+})
+
+it('remplace le soleil par la lune la nuit', () => {
+    expect(getSky(0, true).icon).toBe(Sun)
+    expect(getSky(0, false).icon).toBe(Moon)
+    expect(getSky(2, true).icon).toBe(CloudSun)
+    expect(getSky(63, false).icon).toBe(CloudRain)
+})

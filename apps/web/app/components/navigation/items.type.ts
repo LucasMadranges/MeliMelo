@@ -28,140 +28,153 @@ interface Link {
     label: string
     icon: LucideIcon
     path: string
-    gradient: string[]
 }
 
-export const links: Link[] = [
+interface LinkGroup {
+    label: string
+    color: string
+    links: Link[]
+}
+
+export const groups: LinkGroup[] = [
     {
-        label: 'Courses',
-        icon: ShoppingBasket,
-        path: '/courses',
-        gradient: ['#da983d', '#b17c31'],
+        label: 'Au quotidien',
+        color: 'var(--color-amber-soft)',
+        links: [
+            {
+                label: 'Courses',
+                icon: ShoppingBasket,
+                path: '/courses',
+            },
+            {
+                label: 'Calendrier',
+                icon: Calendar,
+                path: '/calendrier',
+            },
+            {
+                label: 'Tâches',
+                icon: ListChecks,
+                path: '/taches',
+            },
+            {
+                label: 'Routines',
+                icon: AlarmClock,
+                path: '/routines',
+            },
+            {
+                label: 'Notes',
+                icon: NotebookTabs,
+                path: '/notes',
+            },
+            {
+                label: 'Ordures',
+                icon: Trash,
+                path: '/ordures',
+            },
+        ],
     },
     {
-        label: 'Calendrier',
-        icon: Calendar,
-        path: '/calendrier',
-        gradient: ['#da983d', '#b17c31'],
+        label: 'À table',
+        color: 'var(--color-amber-soft)',
+        links: [
+            {
+                label: 'Frigo',
+                icon: Refrigerator,
+                path: '/frigo',
+            },
+            {
+                label: 'Recettes',
+                icon: Receipt,
+                path: '/recettes',
+            },
+            {
+                label: 'Menu',
+                icon: UtensilsCrossed,
+                path: '/menu',
+            },
+        ],
     },
     {
-        label: 'Notes',
-        icon: NotebookTabs,
-        path: '/notes',
-        gradient: ['#da983d', '#b17c31'],
+        label: 'Argent',
+        color: 'var(--color-lagoon-soft)',
+        links: [
+            {
+                label: 'Budget',
+                icon: Landmark,
+                path: '/budgets/suivi',
+            },
+            {
+                label: 'Ardoises',
+                icon: Clipboard,
+                path: '/ardoises',
+            },
+            {
+                label: 'Fidélité',
+                icon: CreditCard,
+                path: '/fidelite',
+            },
+        ],
     },
     {
-        label: 'Frigo',
-        icon: Refrigerator,
-        path: '/frigo',
-        gradient: ['#da983d', '#b17c31'],
+        label: 'Nous deux',
+        color: 'var(--color-rose-soft)',
+        links: [
+            {
+                label: 'Anniversaires',
+                icon: Cake,
+                path: '/anniversaires',
+            },
+            {
+                label: 'Cadeaux',
+                icon: Gift,
+                path: '/cadeaux',
+            },
+            {
+                label: 'Voyage',
+                icon: Plane,
+                path: '/voyage',
+            },
+            {
+                label: 'Bien-être',
+                icon: HeartPlus,
+                path: '/bien-etre',
+            },
+            {
+                label: 'Animaux',
+                icon: Cat,
+                path: '/animaux',
+            },
+        ],
     },
     {
-        label: 'Tâches',
-        icon: ListChecks,
-        path: '/taches',
-        gradient: ['#da983d', '#b17c31'],
-    },
-    {
-        label: 'Routines',
-        icon: AlarmClock,
-        path: '/routines',
-        gradient: ['#da983d', '#b17c31'],
-    },
-    {
-        label: 'Ordures',
-        icon: Trash,
-        path: '/ordures',
-        gradient: ['#da983d', '#b17c31'],
-    },
-    {
-        label: 'Recettes',
-        icon: Receipt,
-        path: '/recettes',
-        gradient: ['#da983d', '#b17c31'],
-    },
-    {
-        label: 'Ardoises',
-        icon: Clipboard,
-        path: '/ardoises',
-        gradient: ['#da983d', '#b17c31'],
-    },
-    {
-        label: 'Budget',
-        icon: Landmark,
-        path: '/budgets/suivi',
-        gradient: ['#da983d', '#b17c31'],
-    },
-    {
-        label: 'Cadeaux',
-        icon: Gift,
-        path: '/cadeaux',
-        gradient: ['#da983d', '#b17c31'],
-    },
-    {
-        label: 'Anniversaires',
-        icon: Cake,
-        path: '/anniversaires',
-        gradient: ['#da983d', '#b17c31'],
-    },
-    {
-        label: 'Animaux',
-        icon: Cat,
-        path: '/animaux',
-        gradient: ['#da983d', '#b17c31'],
-    },
-    {
-        label: 'Extérieur',
-        icon: PlantPot,
-        path: '/exterieur',
-        gradient: ['#da983d', '#b17c31'],
-    },
-    {
-        label: 'Bien-être',
-        icon: HeartPlus,
-        path: '/bien-etre',
-        gradient: ['#da983d', '#b17c31'],
-    },
-    {
-        label: 'Adresses',
-        icon: Pin,
-        path: '/adresses',
-        gradient: ['#da983d', '#b17c31'],
-    },
-    {
-        label: 'Documents',
-        icon: File,
-        path: '/documents',
-        gradient: ['#da983d', '#b17c31'],
-    },
-    {
-        label: 'Prestataires',
-        icon: PencilRuler,
-        path: '/prestataires',
-        gradient: ['#da983d', '#b17c31'],
-    },
-    {
-        label: 'Menu',
-        icon: UtensilsCrossed,
-        path: '/menu',
-        gradient: ['#da983d', '#b17c31'],
-    },
-    {
-        label: 'Fidélité',
-        icon: CreditCard,
-        path: '/fidelite',
-        gradient: ['#da983d', '#b17c31'],
-    },
-    {
-        label: 'Véhicules',
-        icon: Car,
-        path: '/vehicule',
-        gradient: ['#da983d', '#b17c31'],
-    },
-    {
-        label: 'Voyage',
-        icon: Plane,
-        path: '/voyage',
-        gradient: ['#da983d', '#b17c31'],
+        label: 'Maison',
+        color: 'var(--color-lagoon-soft)',
+        links: [
+            {
+                label: 'Extérieur',
+                icon: PlantPot,
+                path: '/exterieur',
+            },
+            {
+                label: 'Véhicules',
+                icon: Car,
+                path: '/vehicule',
+            },
+            {
+                label: 'Documents',
+                icon: File,
+                path: '/documents',
+            },
+            {
+                label: 'Prestataires',
+                icon: PencilRuler,
+                path: '/prestataires',
+            },
+            {
+                label: 'Adresses',
+                icon: Pin,
+                path: '/adresses',
+            },
+        ],
     },
 ]

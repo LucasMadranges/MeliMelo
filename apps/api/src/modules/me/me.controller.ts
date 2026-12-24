@@ -8,8 +8,8 @@ import type { Me } from './me.type'
 export class MeController {
     @Get()
     getMe(@Session() session: UserSession<typeof auth>): Me {
-        const { id, firstName, lastName } = session.user
+        const { id, email, firstName, lastName } = session.user
 
-        return { id, firstName, lastName }
+        return { id, email, firstName, lastName }
     }
 }

@@ -11,6 +11,12 @@ const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
     timeZone: 'UTC',
 })
 
+const shortDateFormatter = new Intl.DateTimeFormat('fr-FR', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+})
+
 export function shiftMonth(month: string, offset: number): string {
     const date = new Date(`${month}-01`)
     date.setUTCMonth(date.getUTCMonth() + offset)
@@ -25,6 +31,19 @@ export function formatMonth(month: string): string {
 }
 
 export const formatDate = (date: string) => dateFormatter.format(new Date(date))
+
+export const formatShortDate = (date: string) =>
+    shortDateFormatter.format(new Date(date)).replace(/^1 /, '1er ')
+
+export function formatPeriod(start: string, end: string): string {
+    const first = formatShortDate(start)
+    const last = formatShortDate(end)
+    const isSameMonth = start.slice(0, 7) === end.slice(0, 7)
+
+    return `Du ${isSameMonth ? first.split(' ')[0] : first} au ${last}`
+}
+
+export const formatDay = (day: number) => (day === 1 ? '1er' : String(day))
 
 export const getToday = () =>
     new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(

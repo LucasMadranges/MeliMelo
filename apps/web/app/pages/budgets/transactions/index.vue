@@ -1,98 +1,91 @@
 <template>
-    <div class="transactions">
-        <UiMonthPicker v-model="month" />
+    <BudgetsPage :period="suivi?.period" @change-month="changeMonth">
+        <UiButton @click="openForm()">Ajouter une transaction</UiButton>
 
-        <BudgetsSection
-            title="Transactions"
-            level="h2"
-            empty-text="Aucune transaction ce mois-ci."
+        <BudgetsStatus
             :is-empty="!transactions.length"
-            :error="error"
-            @add="openForm()"
+            empty-text="Aucune transaction ce mois-ci."
+            :error="error || suiviError"
+        />
+
+        <BudgetsList
+            v-for="group in groups"
+            :key="group.label"
+            :title="group.label"
         >
-            <div v-for="group in groups" :key="group.date" class="day">
-                <h3>{{ formatDate(group.date) }}</h3>
-
-                <BudgetsRow
-                    v-for="transaction in group.items"
-                    :key="transaction.id"
-                    :name="transaction.name"
-                    :amount="getAmount(transaction)"
-                    :color="getType(transaction.typeId)?.color"
-                    @click="openForm(transaction)"
-                >
-                    <span class="details">
-                        {{ getLabel(transaction) }}
-                        <template v-if="transaction.recurring">
-                            <Repeat :size="14" aria-hidden="true" />
-                            Automatique
-                        </template>
-                    </span>
-                </BudgetsRow>
-            </div>
-
-            <BudgetsFormDialog
-                :title="
-                    form.id
-                        ? 'Modifier la transaction'
-                        : 'Ajouter une transaction'
-                "
-                :form="form"
-                @submit="save"
+            <BudgetsRow
+                v-for="transaction in group.items"
+                :key="transaction.id"
+                :name="transaction.name"
+                :amount="getAmount(transaction)"
+                :color="getColor(transaction)"
+                :positive="transaction.kind === 'revenu'"
+                @click="openForm(transaction)"
             >
-                <UiField label="Sorte">
-                    <select v-model="fields.kind">
-                        <option value="depense">Dépense</option>
-                        <option value="revenu">Revenu</option>
-                        <option value="epargne">Épargne</option>
-                    </select>
-                </UiField>
+                <span>
+                    <template v-if="group.showDate">
+                        {{ formatShortDate(transaction.date) }},
+                    </template>
+                    {{ getLabel(transaction) }}
+                </span>
+                <Repeat
+                    v-if="transaction.recurring"
+                    :size="14"
+                    role="img"
+                    aria-label="Automatique"
+                />
+            </BudgetsRow>
+        </BudgetsList>
 
-                <UiField :label="fields.kind === 'depense' ? 'Magasin' : 'Nom'">
-                    <input v-model="fields.name" maxlength="60" required />
-                </UiField>
+        <BudgetsFormDialog
+            :title="
+                form.id ? 'Modifier la transaction' : 'Ajouter une transaction'
+            "
+            :form="form"
+            @submit="save"
+        >
+            <UiChoices
+                v-model="fields.kind"
+                label="Sorte"
+                :options="kinds"
+                fill
+            />
 
-                <template v-if="fields.kind === 'depense'">
-                    <UiField v-if="types.length" label="Type">
-                        <select v-model="fields.typeId" required>
-                            <option
-                                v-for="type in types"
-                                :key="type.id"
-                                :value="type.id"
-                            >
-                                {{ type.name }}
-                            </option>
-                        </select>
-                    </UiField>
-                    <BudgetsNoTypes v-else />
-                </template>
+            <UiField :label="fields.kind === 'depense' ? 'Magasin' : 'Nom'">
+                <input v-model="fields.name" maxlength="60" required />
+            </UiField>
 
-                <UiField v-if="fields.kind === 'epargne'" label="Épargne">
-                    <select v-model="fields.epargneId" required>
-                        <option
-                            v-for="epargne in epargnes"
-                            :key="epargne.id"
-                            :value="epargne.id"
-                        >
-                            {{ epargne.name }}
-                        </option>
-                    </select>
-                </UiField>
+            <template v-if="fields.kind === 'depense'">
+                <UiChoices
+                    v-if="types.length"
+                    v-model="fields.typeId"
+                    label="Type"
+                    :options="typeOptions"
+                />
+                <BudgetsNoTypes v-else />
+            </template>
 
-                <UiField label="Montant (€)">
-                    <input
-                        v-model="fields.amount"
-                        inputmode="decimal"
-                        required
-                    />
-                </UiField>
+            <UiField v-if="fields.kind === 'epargne'" label="Épargne">
+                <select v-model="fields.epargneId" required>
+                    <option
+                        v-for="epargne in epargnes"
+                        :key="epargne.id"
+                        :value="epargne.id"
+                    >
+                        {{ epargne.name }}
+                    </option>
+                </select>
+            </UiField>
 
-                <UiField label="Date">
-                    <input v-model="fields.date" type="date" required />
-                </UiField>
-            </BudgetsFormDialog>
-        </BudgetsSection>
-    </div>
+            <UiField label="Montant (€)">
+                <input v-model="fields.amount" inputmode="decimal" required />
+            </UiField>
+
+            <UiField label="Date">
+                <input v-model="fields.date" type="date" required />
+            </UiField>
+        </BudgetsFormDialog>
+    </BudgetsPage>
 </template>
 
 <script setup lang="ts">
@@ -100,16 +93,22 @@ import { Repeat } from '@lucide/vue'
 import type {
     BudgetType,
     Epargne,
-    Parametres,
     Transaction,
     TransactionKind,
 } from '~/utils/budget.type'
 
+const kinds: { value: TransactionKind; label: string }[] = [
+    { value: 'depense', label: 'Dépense' },
+    { value: 'revenu', label: 'Revenu' },
+    { value: 'epargne', label: 'Épargne' },
+]
+
 const api = useApi()
-const { data: parametres } = await useAsyncData('parametres', () =>
-    api<Parametres>('parametres')
+const { suivi: suiviRequest, changeMonth } = useSuivi()
+const { data: suivi, error: suiviError } = await suiviRequest
+const month = computed(
+    () => suivi.value?.period.month ?? getToday().slice(0, 7)
 )
-const month = ref(parametres.value?.currentMonth ?? getToday().slice(0, 7))
 
 const [
     { data: transactions, error, refresh },
@@ -138,20 +137,22 @@ const fields = reactive({
     epargneId: null as number | null,
 })
 
-const groups = computed(() => {
-    const dates = [...new Set(transactions.value.map(({ date }) => date))]
+const groups = computed(() =>
+    groupByMoment(transactions.value, month.value, getToday())
+)
 
-    return dates.map((date) => ({
-        date,
-        items: transactions.value.filter((item) => item.date === date),
-    }))
-})
+const typeOptions = computed(() =>
+    types.value.map(({ id, name }) => ({ value: id, label: name }))
+)
 
 const getType = (id: number | null) =>
     types.value.find((type) => type.id === id)
 
 const getAmount = ({ kind, amount }: Transaction) =>
     kind === 'revenu' ? `+${formatAmount(amount)}` : formatAmount(-amount)
+
+const getColor = ({ kind, typeId }: Transaction) =>
+    kind === 'revenu' ? 'var(--color-positive)' : getType(typeId)?.color
 
 const getLabel = ({ kind, typeId, epargneId }: Transaction) => {
     if (kind === 'revenu') return 'Revenu'
@@ -174,27 +175,3 @@ const openForm = (transaction?: Transaction) => {
 
 const save = () => form.save({ ...fields, amount: parseAmount(fields.amount) })
 </script>
-
-<style scoped>
-.transactions {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-
-    .day {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-
-        h3 {
-            font-size: var(--text-normal);
-        }
-    }
-
-    .details {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-}
-</style>

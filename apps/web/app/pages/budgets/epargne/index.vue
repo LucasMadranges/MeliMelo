@@ -1,24 +1,29 @@
 <template>
-    <BudgetsSection
-        title="Épargne"
-        empty-text="Mets de côté chaque mois pour des vacances, un projet..."
-        :is-empty="!epargnes.length"
-        :total="`${formatAmount(total)} par mois`"
-        :error="error"
-        @add="openForm()"
-    >
-        <BudgetsRow
+    <BudgetsPage>
+        <BudgetsTotal
+            v-if="epargnes.length"
+            label="Déjà de côté"
+            :amount="total"
+        />
+
+        <BudgetsStatus
+            :is-empty="!epargnes.length"
+            empty-text="Mets de côté chaque mois pour des vacances, un projet..."
+            :error="error"
+        />
+
+        <BudgetsEpargneCard
             v-for="epargne in epargnes"
             :key="epargne.id"
-            :name="epargne.name"
-            :amount="formatAmount(epargne.saved)"
+            :epargne="epargne"
+            clickable
             @click="openForm(epargne)"
         >
-            <BudgetsEpargneProgress :epargne="epargne" />
-            <span>
-                {{ formatAmount(epargne.amount) }} le {{ epargne.day }} du mois
-            </span>
-        </BudgetsRow>
+            {{ formatShortAmount(epargne.amount) }} le
+            {{ formatDay(epargne.day) }} du mois
+        </BudgetsEpargneCard>
+
+        <UiButton @click="openForm()">Ajouter une épargne</UiButton>
 
         <BudgetsFormDialog
             :title="form.id ? `Modifier l'épargne` : 'Ajouter une épargne'"
@@ -47,7 +52,7 @@
                 <input v-model="fields.goal" inputmode="decimal" />
             </UiField>
         </BudgetsFormDialog>
-    </BudgetsSection>
+    </BudgetsPage>
 </template>
 
 <script setup lang="ts">
@@ -63,7 +68,7 @@ const form = useBudgetForm('epargnes', refresh)
 const fields = reactive({ name: '', amount: '', day: 1, goal: '' })
 
 const total = computed(() =>
-    epargnes.value.reduce((sum, { amount }) => sum + amount, 0)
+    epargnes.value.reduce((sum, { saved }) => sum + saved, 0)
 )
 
 const openForm = (epargne?: Epargne) => {

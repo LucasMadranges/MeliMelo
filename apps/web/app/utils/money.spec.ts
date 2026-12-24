@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { amountToInput, formatAmount, getShares, parseAmount } from './money'
+import {
+    amountToInput,
+    formatAmount,
+    formatShortAmount,
+    getShares,
+    parseAmount,
+} from './money'
 
 const clean = (value: string) => value.replace(/\s/g, ' ')
 
@@ -28,6 +34,16 @@ describe('formatAmount', () => {
         [0, '0,00 €'],
     ])('%i donne « %s »', (cents, expected) => {
         expect(clean(formatAmount(cents))).toBe(expected)
+    })
+})
+
+describe('formatShortAmount', () => {
+    it.each([
+        [11000, '110 €'],
+        [120050, '1 200,50 €'],
+        [0, '0 €'],
+    ])('%i donne « %s »', (cents, expected) => {
+        expect(clean(formatShortAmount(cents))).toBe(expected)
     })
 })
 

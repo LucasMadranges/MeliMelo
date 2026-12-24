@@ -3,8 +3,18 @@ const formatter = new Intl.NumberFormat('fr-FR', {
     currency: 'EUR',
 })
 
+const roundFormatter = new Intl.NumberFormat('fr-FR', {
+    style: 'currency',
+    currency: 'EUR',
+    maximumFractionDigits: 0,
+})
+
 // Les montants sont en centimes partout, en euros seulement à l'écran
 export const formatAmount = (cents: number) => formatter.format(cents / 100)
+
+// Sans les centimes quand le montant est rond : 110 €
+export const formatShortAmount = (cents: number) =>
+    cents % 100 === 0 ? roundFormatter.format(cents / 100) : formatAmount(cents)
 
 export const amountToInput = (cents: number) =>
     (cents / 100).toFixed(2).replace('.', ',')

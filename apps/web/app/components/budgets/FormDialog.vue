@@ -7,19 +7,20 @@
                 {{ form.errorMessage }}
             </span>
 
-            <button class="save" type="submit" :disabled="form.loading">
-                Enregistrer
-            </button>
+            <div class="actions">
+                <UiButton type="submit" :disabled="form.loading">
+                    {{ form.id === null ? 'Ajouter' : 'Enregistrer' }}
+                </UiButton>
 
-            <button
-                v-if="form.id !== null"
-                class="remove"
-                type="button"
-                :disabled="form.loading"
-                @click="remove"
-            >
-                {{ confirming ? 'Confirmer la suppression' : 'Supprimer' }}
-            </button>
+                <UiButton
+                    v-if="form.id !== null"
+                    :look="confirming ? 'danger' : 'danger-text'"
+                    :disabled="form.loading"
+                    @click="remove"
+                >
+                    {{ confirming ? 'Confirmer la suppression' : 'Supprimer' }}
+                </UiButton>
+            </div>
         </form>
     </UiDialog>
 </template>
@@ -57,35 +58,17 @@ const remove = async () => {
 form {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 20px;
 
     .error {
         color: var(--color-error);
         font-size: var(--text-note);
     }
 
-    button {
-        border: none;
-        border-radius: 100px;
-        padding: 14px;
-        font-family: var(--font-family);
-        font-size: var(--text-normal);
-        cursor: pointer;
-
-        &:disabled {
-            opacity: 0.5;
-            cursor: default;
-        }
-    }
-
-    .save {
-        background-color: var(--color-black);
-        color: white;
-    }
-
-    .remove {
-        background-color: transparent;
-        color: var(--color-error);
+    .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
     }
 }
 </style>

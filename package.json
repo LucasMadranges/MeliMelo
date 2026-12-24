@@ -5,7 +5,10 @@
     "main": "index.js",
     "scripts": {
         "launch:web": "cd apps/web && pnpm run dev",
-        "launch:api": "cd apps/api && pnpm run start:dev"
+        "launch:api": "cd apps/api && pnpm run start:dev",
+        "launch": "docker compose -f docker-compose.dev-local.yml up --build --renew-anon-volumes",
+        "stop": "docker compose -f docker-compose.dev-local.yml down",
+        "user:create": "docker compose -f docker-compose.dev-local.yml exec api pnpm user:create"
     },
     "workspaces": [
         "apps/*"

@@ -25,7 +25,7 @@
 
         <UiButton @click="openForm()">Ajouter une épargne</UiButton>
 
-        <BudgetsFormDialog
+        <UiFormDialog
             :title="form.id ? `Modifier l'épargne` : 'Ajouter une épargne'"
             :form="form"
             @submit="save"
@@ -51,7 +51,7 @@
             <UiField label="Objectif (€, facultatif)">
                 <input v-model="fields.goal" inputmode="decimal" />
             </UiField>
-        </BudgetsFormDialog>
+        </UiFormDialog>
     </BudgetsPage>
 </template>
 
@@ -64,7 +64,7 @@ const {
     refresh,
 } = await useBudgetItems<Epargne>('epargnes')
 
-const form = useBudgetForm('epargnes', refresh)
+const form = useItemForm('epargnes', refresh)
 const fields = reactive({ name: '', amount: '', day: 1, goal: '' })
 
 const total = computed(() =>

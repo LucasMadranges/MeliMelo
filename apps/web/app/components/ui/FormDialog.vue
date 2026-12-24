@@ -26,11 +26,11 @@
 </template>
 
 <script setup lang="ts">
-import type { BudgetForm } from '~/composables/useBudgetForm'
+import type { ItemForm } from '~/composables/useItemForm'
 
 const props = defineProps<{
     title: string
-    form: BudgetForm
+    form: ItemForm
 }>()
 
 const emit = defineEmits<{

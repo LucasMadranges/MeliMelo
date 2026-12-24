@@ -24,13 +24,19 @@ label {
     }
 
     :slotted(input),
-    :slotted(select) {
+    :slotted(select),
+    :slotted(textarea) {
         border: 1px solid var(--color-border);
         border-radius: var(--radius-field);
         background-color: var(--color-card);
         padding: 12px 16px;
         width: 100%;
         height: 56px;
+    }
+
+    :slotted(textarea) {
+        height: auto;
+        resize: vertical;
     }
 
     /* Flèche ChevronDown de Lucide, alignée sur la marge du champ */

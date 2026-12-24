@@ -33,7 +33,7 @@
             </BudgetsRow>
         </UiList>
 
-        <BudgetsFormDialog
+        <UiFormDialog
             :title="
                 form.id ? 'Modifier la transaction' : 'Ajouter une transaction'
             "
@@ -80,7 +80,7 @@
             <UiField label="Date">
                 <input v-model="fields.date" type="date" required />
             </UiField>
-        </BudgetsFormDialog>
+        </UiFormDialog>
     </BudgetsPage>
 </template>
 
@@ -123,7 +123,7 @@ const [
     useBudgetItems<Epargne>('epargnes'),
 ])
 
-const form = useBudgetForm('transactions', refresh)
+const form = useItemForm('transactions', refresh)
 const fields = reactive({
     kind: 'depense' as TransactionKind,
     name: '',

@@ -40,7 +40,7 @@
             Ajouter une pochette
         </UiButton>
 
-        <BudgetsFormDialog
+        <UiFormDialog
             :title="form.id ? 'Modifier la pochette' : 'Ajouter une pochette'"
             :form="form"
             @submit="save"
@@ -58,7 +58,7 @@
             <UiField label="Montant par mois (€)">
                 <input v-model="fields.amount" inputmode="decimal" required />
             </UiField>
-        </BudgetsFormDialog>
+        </UiFormDialog>
     </BudgetsPage>
 </template>
 
@@ -78,7 +78,7 @@ const [
 
 const usages = computed(() => suivi.value?.pochettes ?? [])
 
-const form = useBudgetForm('pochettes', () =>
+const form = useItemForm('pochettes', () =>
     Promise.all([refresh(), refreshSuivi()])
 )
 const fields = reactive({

@@ -29,6 +29,20 @@
             "when": 1798129189702,
             "tag": "0003_administration",
             "breakpoints": true
+        },
+        {
+            "idx": 4,
+            "version": "7",
+            "when": 1798132308023,
+            "tag": "0004_animaux",
+            "breakpoints": true
+        },
+        {
+            "idx": 5,
+            "version": "7",
+            "when": 1798133523852,
+            "tag": "0005_photos_s3",
+            "breakpoints": true
         }
     ]
 }

@@ -27,7 +27,7 @@
 
         <UiButton @click="openForm()">Ajouter un revenu</UiButton>
 
-        <BudgetsFormDialog
+        <UiFormDialog
             :title="form.id ? 'Modifier le revenu' : 'Ajouter un revenu'"
             :form="form"
             @submit="save"
@@ -49,7 +49,7 @@
                     required
                 />
             </UiField>
-        </BudgetsFormDialog>
+        </UiFormDialog>
     </BudgetsPage>
 </template>
 
@@ -62,7 +62,7 @@ const {
     refresh,
 } = await useBudgetItems<Revenu>('revenus')
 
-const form = useBudgetForm('revenus', refresh)
+const form = useItemForm('revenus', refresh)
 const fields = reactive({ name: '', amount: '', day: 1 })
 
 const total = computed(() =>

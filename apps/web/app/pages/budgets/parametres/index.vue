@@ -48,7 +48,7 @@
 
         <UiButton @click="openForm()">Ajouter un type</UiButton>
 
-        <BudgetsFormDialog
+        <UiFormDialog
             :title="form.id ? 'Modifier le type' : 'Ajouter un type'"
             :form="form"
             @submit="form.save(fields)"
@@ -60,7 +60,7 @@
             <UiField label="Couleur">
                 <input v-model="fields.color" type="color" />
             </UiField>
-        </BudgetsFormDialog>
+        </UiFormDialog>
     </BudgetsPage>
 </template>
 
@@ -81,7 +81,7 @@ const day = ref(parametres.value?.monthStartDay ?? 1)
 const loading = ref(false)
 const message = ref('')
 
-const form = useBudgetForm('types', refresh)
+const form = useItemForm('types', refresh)
 const fields = reactive({ name: '', color: '' })
 
 const saveDay = async () => {

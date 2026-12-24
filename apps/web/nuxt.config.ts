@@ -40,6 +40,7 @@ export default defineNuxtConfig({
         '/api/**': {
             proxy: `${process.env.API_URL ?? 'http://127.0.0.1:4000'}/api/**`,
         },
+        '/animaux/**': { appLayout: 'animaux' },
         '/budgets/**': { appLayout: 'budgets' },
         '/administration/**': { appLayout: 'administration' },
     },

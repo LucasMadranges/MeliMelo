@@ -80,7 +80,10 @@ dialog {
     max-width: 100%;
     max-height: 90dvh;
     margin: auto 0 0;
+    /* Ne glisse que de haut en bas */
+    overflow: hidden auto;
     overscroll-behavior: contain;
+    touch-action: pan-y pinch-zoom;
 
     translate: 0 100%;
     transition:
@@ -98,6 +101,7 @@ dialog {
 
     &::backdrop {
         background-color: rgb(31 26 20 / 45%);
+        touch-action: none;
     }
 
     .content {

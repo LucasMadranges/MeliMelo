@@ -1,9 +1,10 @@
 // État d'un formulaire d'ajout ou de modification
-export const useBudgetForm = (
+export const useItemForm = (
     path: string,
-    onSaved: () => Promise<unknown>
+    onSaved: () => Promise<unknown>,
+    baseURL?: string
 ) => {
-    const api = useApi()
+    const api = useApi(baseURL)
     const isOpen = ref(false)
     const id = ref<number | null>(null)
     const { errorMessage, loading, send: sendRequest } = useRequest()
@@ -44,4 +45,4 @@ export const useBudgetForm = (
     })
 }
 
-export type BudgetForm = ReturnType<typeof useBudgetForm>
+export type ItemForm = ReturnType<typeof useItemForm>

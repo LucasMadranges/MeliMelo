@@ -31,7 +31,7 @@
             Ajouter une charge fixe
         </UiButton>
 
-        <BudgetsFormDialog
+        <UiFormDialog
             :title="form.id ? 'Modifier la charge' : 'Ajouter une charge'"
             :form="form"
             @submit="save"
@@ -72,7 +72,7 @@
                     required
                 />
             </UiField>
-        </BudgetsFormDialog>
+        </UiFormDialog>
     </BudgetsPage>
 </template>
 
@@ -84,7 +84,7 @@ const [{ data: charges, error, refresh }, { data: types }] = await Promise.all([
     useBudgetItems<BudgetType>('types'),
 ])
 
-const form = useBudgetForm('charges-fixes', refresh)
+const form = useItemForm('charges-fixes', refresh)
 const fields = reactive({
     name: '',
     amount: '',

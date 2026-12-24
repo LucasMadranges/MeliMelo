@@ -4,6 +4,9 @@
             <component :is="sky.icon" :size="32" aria-hidden="true" />
             <strong>{{ weather.temperature }}&nbsp;°C</strong>
             <span class="sky">{{ sky.label }}</span>
+            <span class="updated"
+                >Actualisé <span class="age">{{ formatAge(age) }}</span></span
+            >
         </p>
 
         <ul>
@@ -26,7 +29,7 @@
 </template>
 
 <script setup lang="ts">
-const { weather, today } = await useWeather()
+const { weather, today, age } = await useWeather()
 
 const sky = computed(
     () => weather.value && getSky(weather.value.code, weather.value.isDay)
@@ -59,6 +62,33 @@ const days = computed(() =>
 
     .sky {
         display: block;
+        flex: 1 0 auto;
+    }
+
+    /* Passe à la ligne avant le texte du ciel quand la place manque */
+    .updated {
+        flex: 0 1 auto;
+        color: var(--color-text-soft);
+        font-size: var(--text-mention);
+        line-height: 14px;
+        text-align: right;
+
+        .age {
+            white-space: nowrap;
+        }
+    }
+
+    /* Très petit écran : la mention passe sous la température */
+    @media (max-width: 359px) {
+        flex-wrap: wrap;
+
+        .sky {
+            flex: 1 1 0;
+        }
+
+        .updated {
+            flex-basis: 100%;
+        }
     }
 }
 

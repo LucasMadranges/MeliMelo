@@ -34,6 +34,7 @@
     --text-normal: 16px;
     --text-note: 14px;
     --text-caption: 12px;
+    --text-mention: 10px;
 
     /* Marge des pages, qui centre le contenu sur un grand écran */
     --page-margin: max(24px, calc((100% - 640px) / 2));

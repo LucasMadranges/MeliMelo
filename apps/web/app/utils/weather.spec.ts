@@ -1,6 +1,6 @@
 import { CloudRain, CloudSun, Moon, Sun } from '@lucide/vue'
 import { expect, it } from 'vitest'
-import { getDayLabel, getSky } from './weather'
+import { formatAge, getDayLabel, getSky } from './weather'
 
 it.each([
     [0, 'ciel dégagé'],
@@ -33,4 +33,15 @@ it('nomme les jours par rapport à aujourd’hui', () => {
     expect(getDayLabel('2027-01-01', today)).toBe('Auj.')
     expect(getDayLabel('2027-01-02', today)).toBe('Sam.')
     expect(getDayLabel('2027-01-06', today)).toBe('Mer.')
+})
+
+it.each([
+    [-5_000, "à l'instant"],
+    [59_000, "à l'instant"],
+    [60_000, 'il y a 1 min'],
+    [14.9 * 60_000, 'il y a 14 min'],
+    [60 * 60_000, 'il y a 1 h'],
+    [150 * 60_000, 'il y a 2 h'],
+])('écrit une ancienneté de %i ms : « %s »', (age, label) => {
+    expect(formatAge(age)).toBe(label)
 })

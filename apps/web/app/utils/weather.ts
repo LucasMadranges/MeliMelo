@@ -56,3 +56,14 @@ export function getDayLabel(date: string, today: string): string {
 
     return label.charAt(0).toUpperCase() + label.slice(1)
 }
+
+const MINUTE = 60 * 1000
+
+export function formatAge(age: number): string {
+    const minutes = Math.floor(age / MINUTE)
+
+    if (minutes < 1) return "à l'instant"
+    if (minutes < 60) return `il y a ${minutes} min`
+
+    return `il y a ${Math.floor(minutes / 60)} h`
+}

@@ -1,9 +1,6 @@
-import type { INestApplication } from '@nestjs/common'
-import { Test } from '@nestjs/testing'
-import type { Server } from 'node:http'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { AppModule } from '../../app.module'
+import { createTestApp, type TestApp } from '../../../test/app'
 import { db } from '../../database/database'
 import { session, user } from '../../database/schema'
 import { createAuth } from '../auth/auth'
@@ -13,7 +10,7 @@ const password = 'motdepasse-test'
 const origin = 'http://localhost:3000'
 
 describe('me', () => {
-    let app: INestApplication<Server>
+    let app: TestApp
 
     const post = (path: string, body: object, headers = {}) =>
         request(app.getHttpServer())
@@ -31,13 +28,7 @@ describe('me', () => {
     }
 
     beforeAll(async () => {
-        const module = await Test.createTestingModule({
-            imports: [AppModule],
-        }).compile()
-
-        app = module.createNestApplication({ bodyParser: false })
-        app.setGlobalPrefix('api')
-        await app.init()
+        app = await createTestApp()
 
         await db.delete(user)
         await createAuth(false).api.signUpEmail({

@@ -30,6 +30,9 @@ jobs:
             - name: ESLint
               if: ${{ !cancelled() && steps.install.outcome == 'success' }}
               run: pnpm lint
+            - name: Tests du web
+              if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+              run: pnpm --dir apps/web test
             - name: TypeScript
               if: ${{ !cancelled() && steps.install.outcome == 'success' }}
               run: pnpm typecheck

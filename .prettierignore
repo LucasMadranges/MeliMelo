@@ -5,3 +5,6 @@ logs
 .data
 .nuxt
 pnpm-lock.yaml
+.output
+.superpowers
+apps/api/drizzle

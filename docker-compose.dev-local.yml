@@ -1,0 +1,65 @@
+name: melimelo
+
+services:
+    db:
+        image: postgres:17-alpine
+        container_name: melimelo-db
+        environment:
+            POSTGRES_USER: ${POSTGRES_USER}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+            POSTGRES_DB: ${POSTGRES_DB}
+        ports:
+            - '127.0.0.1:5432:5432'
+        volumes:
+            - db-data:/var/lib/postgresql/data
+            - ./docker/postgres:/docker-entrypoint-initdb.d
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}',
+                ]
+            interval: 2s
+            timeout: 3s
+            retries: 15
+
+    api:
+        build: &build
+            context: .
+            dockerfile: docker/Dockerfile.dev
+        image: melimelo-dev
+        container_name: melimelo-api
+        working_dir: /app/apps/api
+        command: sh -c "pnpm db:migrate && pnpm start:dev"
+        env_file: .env
+        environment:
+            DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+            TEST_DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/melimelo_test
+        ports:
+            - '127.0.0.1:${API_PORT}:4000'
+        volumes:
+            - ./apps/api:/app/apps/api
+            - /app/apps/api/node_modules
+        depends_on:
+            db:
+                condition: service_healthy
+
+    web:
+        build: *build
+        image: melimelo-dev
+        container_name: melimelo-web
+        working_dir: /app/apps/web
+        command: pnpm dev
+        environment:
+            API_URL: http://api:4000
+        ports:
+            - '${WEB_PORT}:3000'
+        volumes:
+            - ./apps/web:/app/apps/web
+            - /app/apps/web/node_modules
+            - /app/apps/web/.nuxt
+        depends_on:
+            - api
+
+volumes:
+    db-data:

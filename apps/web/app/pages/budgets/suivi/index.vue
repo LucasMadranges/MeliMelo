@@ -20,7 +20,11 @@
 
         <div>Graphique</div>
 
-        <div v-for="pochette in pochettes" class="pochettes">
+        <div
+            v-for="pochette in pochettes"
+            :key="pochette.label"
+            class="pochettes"
+        >
             <div class="pochette">
                 <div class="pochette-title">
                     <span class="label">{{ pochette.label }}</span>

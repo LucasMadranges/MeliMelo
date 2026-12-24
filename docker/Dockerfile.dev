@@ -1,0 +1,11 @@
+FROM node:24-alpine
+
+RUN npm install -g pnpm@12.11.2
+
+WORKDIR /app
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/api/package.json apps/api/
+COPY apps/web/package.json apps/web/nuxt.config.ts apps/web/
+
+RUN pnpm install --frozen-lockfile

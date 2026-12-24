@@ -1,16 +1,38 @@
 <template>
-    <div class="home-content">
-        <h1>Notre bulle</h1>
+    <main>
+        <div class="home-content">
+            <h1>Notre bulle</h1>
 
-        <h2>Vendredi 16 octobre</h2>
+            <h2>Vendredi 16 octobre</h2>
 
-        <span>Lucas Madranges - Laure Everwyn</span>
+            <span>{{ me?.firstName }} {{ me?.lastName }}</span>
 
-        <span>Météo</span>
-    </div>
+            <span>Météo</span>
 
-    <NavigationContainer />
+            <UiButton type="button" @click="signOut">
+                <LogOut />
+                Se déconnecter
+            </UiButton>
+        </div>
+
+        <NavigationContainer />
+    </main>
 </template>
+
+<script setup lang="ts">
+import { LogOut } from '@lucide/vue'
+
+const me = useMe()
+
+const signOut = async () => {
+    const { error } = await authClient.signOut()
+
+    if (error) return
+
+    me.value = null
+    await navigateTo('/connexion')
+}
+</script>
 
 <style scoped>
 .home-content {

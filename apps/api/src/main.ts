@@ -5,9 +5,11 @@ import { ExpressAdapter } from '@nestjs/platform-express'
 
 async function bootstrap() {
     const app = await NestFactory.create(AppModule, new ExpressAdapter(), {
-        cors: true,
+        bodyParser: false,
         logger: ['error', 'warn', 'log'],
     })
+
+    app.setGlobalPrefix('api')
 
     const config = new DocumentBuilder()
         .setTitle('MeliMelo - API Docs')
@@ -15,8 +17,9 @@ async function bootstrap() {
         .setVersion('1.0')
         .build()
     const documentFactory = () => SwaggerModule.createDocument(app, config)
-    SwaggerModule.setup('api', app, documentFactory)
+    SwaggerModule.setup('docs', app, documentFactory)
 
     await app.listen(process.env.PORT ?? 4000)
 }
-bootstrap()
+
+void bootstrap()

@@ -48,6 +48,18 @@ label {
         padding-right: 48px;
     }
 
+    /* Safari sur iPhone élargit ces champs au-delà de l'écran */
+    :slotted(input[type='date']),
+    :slotted(input[type='time']) {
+        appearance: none;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    :slotted(input)::-webkit-date-and-time-value {
+        text-align: left;
+    }
+
     :slotted(input[type='color']) {
         padding: 8px;
     }

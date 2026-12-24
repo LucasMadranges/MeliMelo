@@ -101,6 +101,7 @@ dialog {
 
     &::backdrop {
         background-color: rgb(31 26 20 / 45%);
+        touch-action: none;
     }
 
     .content {

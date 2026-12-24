@@ -2,7 +2,7 @@
     <section>
         <NuxtLink
             class="navigation-link"
-            v-for="(item, index) in items"
+            v-for="(item, index) in links"
             :to="item.path"
             :key="index"
             :style="[
@@ -16,7 +16,7 @@
 </template>
 
 <script setup lang="ts">
-import { items } from './items.type'
+import { links } from './items.type'
 </script>
 
 <style scoped>

@@ -24,14 +24,14 @@ import {
     type LucideIcon,
 } from '@lucide/vue'
 
-interface Item {
+interface Link {
     label: string
     icon: LucideIcon
     path: string
     gradient: string[]
 }
 
-export const items: Item[] = [
+export const links: Link[] = [
     {
         label: 'Courses',
         icon: ShoppingBasket,
@@ -89,7 +89,7 @@ export const items: Item[] = [
     {
         label: 'Budget',
         icon: Landmark,
-        path: '/budgets',
+        path: '/budgets/suivi',
         gradient: ['#da983d', '#b17c31'],
     },
     {

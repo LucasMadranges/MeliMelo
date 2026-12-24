@@ -6,4 +6,7 @@ export default defineNuxtConfig({
     devServer: {
         host: '0.0.0.0',
     },
+    routeRules: {
+        '/budgets/**': { appLayout: 'budgets' },
+    },
 })

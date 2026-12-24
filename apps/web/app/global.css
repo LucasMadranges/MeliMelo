@@ -1,0 +1,47 @@
+:root {
+    --font-montserrat: 'Montserrat', sans-serif;
+    --font-family: 'Roboto', sans-serif;
+
+    --color-primary: #e3ca9e;
+    --color-black: #111;
+    --color-gray: #ddd;
+
+    --color-border: #ddd;
+
+    --text-primary-header: 28px;
+    --text-secondary-header: 24px;
+    --text-tertiary-header: 18px;
+
+    --text-primary-subtitle: 24px;
+    --text-secondary-subtitle: 20px;
+    --text-important: 18px;
+    --text-normal: 16px;
+    --text-note: 14px;
+    --text-caption: 12px;
+}
+
+* {
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+}
+
+body {
+    font-family: var(--font-family);
+    background-color: var(--color-primary);
+}
+
+h1 {
+    font-family: var(--font-montserrat);
+    font-size: var(--text-primary-header);
+}
+
+h2 {
+    font-family: var(--font-montserrat);
+    font-size: var(--text-secondary-header);
+}
+
+h3 {
+    font-family: var(--font-montserrat);
+    font-size: var(--text-tertiary-header);
+}

@@ -1,29 +1,39 @@
 <template>
-    <BudgetsSection
-        title="Charges fixes"
-        empty-text="Ajoute ton loyer, tes abonnements, tes assurances..."
-        :is-empty="!charges.length"
-        :total="`${formatAmount(total)} par mois`"
-        :error="error"
-        :can-add="types.length > 0"
-        @add="openForm()"
-    >
+    <BudgetsPage>
+        <BudgetsTotal
+            v-if="charges.length"
+            label="Total par mois"
+            :amount="total"
+        />
+
         <BudgetsNoTypes v-if="!types.length" />
 
-        <BudgetsRow
-            v-for="charge in charges"
-            :key="charge.id"
-            :name="charge.name"
-            :amount="formatAmount(charge.amount)"
-            :color="getType(charge.typeId)?.color"
-            @click="openForm(charge)"
+        <BudgetsStatus
+            :is-empty="!charges.length"
+            empty-text="Ajoute ton loyer, tes abonnements, tes assurances..."
+            :error="error"
+        />
+
+        <BudgetsList
+            v-for="group in groups"
+            :key="group.label"
+            :title="group.label"
         >
-            <span>
-                {{ charge.status === 'passee' ? 'Passée' : 'À venir' }} :
-                {{ formatDate(charge.date) }}
-            </span>
-            <span>{{ charge.month ? 'Une fois par an' : 'Chaque mois' }}</span>
-        </BudgetsRow>
+            <BudgetsRow
+                v-for="charge in group.items"
+                :key="charge.id"
+                :name="charge.name"
+                :amount="formatAmount(charge.amount)"
+                :color="getType(charge.typeId)?.color"
+                @click="openForm(charge)"
+            >
+                {{ getDetails(charge) }}
+            </BudgetsRow>
+        </BudgetsList>
+
+        <UiButton v-if="types.length" @click="openForm()">
+            Ajouter une charge fixe
+        </UiButton>
 
         <BudgetsFormDialog
             :title="form.id ? 'Modifier la charge' : 'Ajouter une charge'"
@@ -34,17 +44,11 @@
                 <input v-model="fields.name" maxlength="60" required />
             </UiField>
 
-            <UiField label="Type">
-                <select v-model="fields.typeId" required>
-                    <option
-                        v-for="type in types"
-                        :key="type.id"
-                        :value="type.id"
-                    >
-                        {{ type.name }}
-                    </option>
-                </select>
-            </UiField>
+            <UiChoices
+                v-model="fields.typeId"
+                label="Type"
+                :options="typeOptions"
+            />
 
             <UiField label="Montant (€)">
                 <input v-model="fields.amount" inputmode="decimal" required />
@@ -73,7 +77,7 @@
                 />
             </UiField>
         </BudgetsFormDialog>
-    </BudgetsSection>
+    </BudgetsPage>
 </template>
 
 <script setup lang="ts">
@@ -99,7 +103,31 @@ const total = computed(() =>
         .reduce((sum, { amount }) => sum + amount, 0)
 )
 
+const typeOptions = computed(() =>
+    types.value.map(({ id, name }) => ({ value: id, label: name }))
+)
+
+const groups = computed(() =>
+    [
+        { label: 'À venir', status: 'a-venir' },
+        { label: 'Passées', status: 'passee' },
+    ]
+        .map(({ label, status }) => ({
+            label,
+            items: charges.value.filter((charge) => charge.status === status),
+        }))
+        .filter(({ items }) => items.length)
+)
+
 const getType = (id: number) => types.value.find((type) => type.id === id)
+
+const getDetails = ({ day, month, date, typeId }: ChargeFixe) => {
+    const type = getType(typeId)?.name
+
+    return month
+        ? `Le ${formatShortDate(date)}, ${type}, une fois par an`
+        : `Le ${formatDay(day)}, ${type}`
+}
 
 const openForm = (charge?: ChargeFixe) => {
     fields.name = charge?.name ?? ''

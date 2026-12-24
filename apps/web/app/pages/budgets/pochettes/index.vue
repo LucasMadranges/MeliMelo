@@ -1,27 +1,44 @@
 <template>
-    <BudgetsSection
-        title="Pochettes"
-        empty-text="Une pochette réserve un montant du mois pour un type de dépense."
-        :is-empty="!pochettes.length"
-        :total="`${formatAmount(total)} par mois`"
-        :error="error"
-        :can-add="types.length > 0"
-        @add="openForm()"
-    >
+    <BudgetsPage :period="suivi?.period" @change-month="changeMonth">
+        <BudgetsTotal
+            v-if="usages.length"
+            label="Reste à dépenser"
+            :amount="total"
+        />
+
         <BudgetsNoTypes v-if="!types.length" />
 
-        <BudgetsRow
-            v-for="pochette in pochettes"
+        <BudgetsStatus
+            :is-empty="!pochettes.length"
+            empty-text="Une pochette réserve un montant du mois pour un type de dépense."
+            :error="error || suiviError"
+        />
+
+        <UiCard
+            v-for="pochette in usages"
             :key="pochette.id"
-            :name="pochette.name"
-            :color="getType(pochette.typeId)?.color"
-            @click="openForm(pochette)"
+            class="pochette"
+            clickable
+            @click="openForm(pochette.id)"
         >
-            <BudgetsPochetteUsage
-                v-if="getUsage(pochette.id)"
-                :pochette="getUsage(pochette.id)!"
-            />
-        </BudgetsRow>
+            <BudgetsBubble :pochette="pochette" />
+
+            <span class="text">
+                <span class="name">{{ pochette.name }}</span>
+                <strong :class="{ over: pochette.remaining < 0 }">
+                    {{ pochette.remaining < 0 ? 'Dépassée de' : 'Reste' }}
+                    {{ formatShortAmount(Math.abs(pochette.remaining)) }}
+                </strong>
+                <span class="details">
+                    {{ formatShortAmount(pochette.spent) }} dépensés sur
+                    {{ formatShortAmount(pochette.amount) }}
+                </span>
+            </span>
+        </UiCard>
+
+        <UiButton v-if="types.length" @click="openForm()">
+            Ajouter une pochette
+        </UiButton>
 
         <BudgetsFormDialog
             :title="form.id ? 'Modifier la pochette' : 'Ajouter une pochette'"
@@ -32,38 +49,34 @@
                 <input v-model="fields.name" maxlength="60" required />
             </UiField>
 
-            <UiField label="Type">
-                <select v-model="fields.typeId" required>
-                    <option
-                        v-for="type in types"
-                        :key="type.id"
-                        :value="type.id"
-                    >
-                        {{ type.name }}
-                    </option>
-                </select>
-            </UiField>
+            <UiChoices
+                v-model="fields.typeId"
+                label="Type"
+                :options="typeOptions"
+            />
 
             <UiField label="Montant par mois (€)">
                 <input v-model="fields.amount" inputmode="decimal" required />
             </UiField>
         </BudgetsFormDialog>
-    </BudgetsSection>
+    </BudgetsPage>
 </template>
 
 <script setup lang="ts">
-import type { BudgetType, Pochette, Suivi } from '~/utils/budget.type'
+import type { BudgetType, Pochette } from '~/utils/budget.type'
 
-const api = useApi()
+const { suivi: suiviRequest, changeMonth } = useSuivi()
 const [
     { data: pochettes, error, refresh },
     { data: types },
-    { data: suivi, refresh: refreshSuivi },
+    { data: suivi, error: suiviError, refresh: refreshSuivi },
 ] = await Promise.all([
     useBudgetItems<Pochette>('pochettes'),
     useBudgetItems<BudgetType>('types'),
-    useAsyncData('pochettes-suivi', () => api<Suivi>('suivi')),
+    suiviRequest,
 ])
+
+const usages = computed(() => suivi.value?.pochettes ?? [])
 
 const form = useBudgetForm('pochettes', () =>
     Promise.all([refresh(), refreshSuivi()])
@@ -75,15 +88,16 @@ const fields = reactive({
 })
 
 const total = computed(() =>
-    pochettes.value.reduce((sum, { amount }) => sum + amount, 0)
+    usages.value.reduce((sum, { remaining }) => sum + Math.max(0, remaining), 0)
 )
 
-const getType = (id: number) => types.value.find((type) => type.id === id)
+const typeOptions = computed(() =>
+    types.value.map(({ id, name }) => ({ value: id, label: name }))
+)
 
-const getUsage = (id: number) =>
-    suivi.value?.pochettes.find((pochette) => pochette.id === id)
+const openForm = (id?: number) => {
+    const pochette = pochettes.value.find((item) => item.id === id)
 
-const openForm = (pochette?: Pochette) => {
     fields.name = pochette?.name ?? ''
     fields.amount = pochette ? amountToInput(pochette.amount) : ''
     fields.typeId = pochette?.typeId ?? null
@@ -92,3 +106,37 @@ const openForm = (pochette?: Pochette) => {
 
 const save = () => form.save({ ...fields, amount: parseAmount(fields.amount) })
 </script>
+
+<style scoped>
+.pochette {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+
+    .text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .name {
+        font-weight: 500;
+        overflow-wrap: anywhere;
+    }
+
+    strong {
+        font-family: var(--font-montserrat);
+        font-size: var(--text-secondary-header);
+        font-weight: 600;
+    }
+
+    .over {
+        color: var(--color-error);
+    }
+
+    .details {
+        color: var(--color-text-soft);
+        font-size: var(--text-note);
+    }
+}
+</style>

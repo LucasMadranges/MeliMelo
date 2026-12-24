@@ -25,18 +25,14 @@
         <ul>
             <li v-for="part in parts" :key="part.id">
                 <div class="legend">
-                    <span
-                        class="dot"
-                        :style="[`background-color: ${part.color}`]"
-                    ></span>
                     <span class="name">{{ part.name }}</span>
-                    <span>{{ formatAmount(part.total) }}</span>
+                    <strong>{{ formatAmount(part.total) }}</strong>
                     <span class="share">{{ part.share }} %</span>
                 </div>
 
                 <UiProgressBar
                     :value="part.total"
-                    :max="sum"
+                    :max="highest"
                     :color="part.color"
                 />
             </li>
@@ -57,6 +53,10 @@ const GAP = 0.8
 
 const sum = computed(() =>
     props.types.reduce((total, type) => total + type.total, 0)
+)
+
+const highest = computed(() =>
+    Math.max(...props.types.map((type) => type.total))
 )
 
 const parts = computed(() => {
@@ -85,12 +85,11 @@ const parts = computed(() => {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 18px;
+    gap: 20px;
 
     .ring {
         position: relative;
-        width: 100%;
-        max-width: 220px;
+        width: 184px;
 
         svg {
             display: block;
@@ -99,8 +98,9 @@ const parts = computed(() => {
 
         circle {
             fill: none;
-            stroke-width: 4;
+            stroke-width: 5;
             pointer-events: stroke;
+            animation: draw 500ms ease-out;
         }
 
         .total {
@@ -112,11 +112,14 @@ const parts = computed(() => {
             position: absolute;
             inset: 0;
             pointer-events: none;
+            color: var(--color-text-soft);
             font-size: var(--text-note);
 
             strong {
-                font-size: var(--text-secondary-subtitle);
-                font-weight: 500;
+                color: var(--color-black);
+                font-family: var(--font-montserrat);
+                font-size: var(--text-secondary-header);
+                font-weight: 600;
             }
         }
     }
@@ -124,7 +127,7 @@ const parts = computed(() => {
     ul {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 20px;
         list-style: none;
         width: 100%;
     }
@@ -132,19 +135,11 @@ const parts = computed(() => {
     li {
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 8px;
 
         .legend {
             display: flex;
-            align-items: center;
             gap: 8px;
-        }
-
-        .dot {
-            flex-shrink: 0;
-            border-radius: 100px;
-            width: 10px;
-            height: 10px;
         }
 
         .name {
@@ -152,10 +147,22 @@ const parts = computed(() => {
             overflow-wrap: anywhere;
         }
 
+        strong {
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
         .share {
+            color: var(--color-text-soft);
             min-width: 44px;
             text-align: right;
         }
+    }
+}
+
+@keyframes draw {
+    from {
+        stroke-dasharray: 0 100;
     }
 }
 </style>

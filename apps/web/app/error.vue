@@ -7,7 +7,7 @@ import { Undo2 } from '@lucide/vue'
         <h1>C'est pour bientôt...</h1>
         <span>Mais il n'y a rien à voir pour l'instant :)</span>
         <UiLink href="/">
-            <Undo2 />
+            <Undo2 :size="20" />
             Accueil
         </UiLink>
     </section>
@@ -23,6 +23,8 @@ section {
 
     text-align: center;
     height: 100dvh;
+    background-color: var(--color-primary);
+    padding: 24px;
 
     span {
         margin-bottom: 12px;

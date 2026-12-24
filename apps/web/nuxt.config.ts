@@ -3,6 +3,34 @@ export default defineNuxtConfig({
     modules: ['@vite-pwa/nuxt', '@nuxt/eslint'],
     compatibilityDate: '2026-10-16',
     devtools: { enabled: true },
+    css: ['@fontsource-variable/montserrat', '@fontsource-variable/roboto'],
+    app: {
+        head: {
+            title: 'Méli Mélo',
+            htmlAttrs: { lang: 'fr' },
+            meta: [
+                {
+                    name: 'viewport',
+                    content:
+                        'width=device-width, initial-scale=1, viewport-fit=cover',
+                },
+                { name: 'theme-color', content: '#e3ca9e' },
+                { name: 'apple-mobile-web-app-title', content: 'Méli Mélo' },
+            ],
+            link: [
+                { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+                {
+                    rel: 'icon',
+                    type: 'image/svg+xml',
+                    href: '/logos/favicon.svg',
+                },
+                {
+                    rel: 'apple-touch-icon',
+                    href: '/logos/apple-touch-icon.png',
+                },
+            ],
+        },
+    },
     devServer: {
         host: '0.0.0.0',
     },

@@ -1,76 +1,84 @@
 <template>
     <button type="button">
-        <span class="line">
-            <span
-                v-if="color"
-                class="dot"
-                :style="[`background-color: ${color}`]"
-            ></span>
+        <span class="dot" :style="[`background-color: ${color}`]"></span>
+
+        <span class="text">
             <span class="name">{{ name }}</span>
-            <span class="amount">{{ amount }}</span>
+            <span v-if="$slots.default" class="details"><slot /></span>
         </span>
 
-        <span v-if="$slots.default" class="details">
-            <slot />
-        </span>
+        <strong v-if="amount" :class="{ positive }">{{ amount }}</strong>
+        <ChevronRight v-else class="chevron" :size="20" />
     </button>
 </template>
 
 <script setup lang="ts">
-defineProps<{
-    name: string
-    amount?: string
-    color?: string
-}>()
+import { ChevronRight } from '@lucide/vue'
+
+withDefaults(
+    defineProps<{
+        name: string
+        amount?: string
+        color?: string
+        positive?: boolean
+    }>(),
+    { amount: undefined, color: 'var(--color-lagoon)' }
+)
 </script>
 
 <style scoped>
 button {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
+    align-items: center;
+    gap: 12px;
 
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    background-color: white;
-    color: var(--color-black);
-    padding: 14px 12px;
+    border: none;
+    background: none;
+    padding: 12px 0;
     width: 100%;
-    font-family: var(--font-family);
-    font-size: var(--text-normal);
     text-align: left;
     cursor: pointer;
 
-    .line {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        width: 100%;
-    }
-
     .dot {
         flex-shrink: 0;
-        border-radius: 100px;
-        width: 10px;
-        height: 10px;
+        border-radius: var(--radius-round);
+        width: 12px;
+        height: 12px;
+    }
+
+    .text {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
     }
 
     .name {
-        flex: 1;
-        overflow-wrap: anywhere;
         font-weight: 500;
-    }
-
-    .amount {
-        white-space: nowrap;
+        overflow-wrap: anywhere;
     }
 
     .details {
         display: flex;
-        flex-direction: column;
-        gap: 6px;
-        width: 100%;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 6px;
+        color: var(--color-text-soft);
         font-size: var(--text-note);
+    }
+
+    strong {
+        font-family: var(--font-montserrat);
+        font-weight: 600;
+        white-space: nowrap;
+
+        &.positive {
+            color: var(--color-positive);
+        }
+    }
+
+    .chevron {
+        color: var(--color-text-soft);
     }
 }
 </style>

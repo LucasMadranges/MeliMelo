@@ -12,17 +12,16 @@ defineProps<{
 
 <style scoped>
 .link {
-    border: none;
-    background-color: white;
-    color: black;
-    border-radius: 100px;
-    padding: 6px 12px;
-    font-size: 16px;
-    text-decoration: none;
-    width: fit-content;
-
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 8px;
+
+    border-radius: var(--radius-round);
+    background-color: var(--color-card);
+    color: var(--color-black);
+    padding: 12px;
+    min-height: 44px;
+    width: fit-content;
+    text-decoration: none;
 }
 </style>

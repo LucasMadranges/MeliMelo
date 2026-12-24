@@ -1,44 +1,50 @@
 <template>
     <main>
-        <div class="home-content">
-            <h1>Notre bulle</h1>
+        <header>
+            <div>
+                <h1>Bonjour {{ me?.firstName }}</h1>
+                <p>{{ formatDate(getToday()) }}</p>
+            </div>
 
-            <h2>Vendredi 16 octobre</h2>
+            <AccueilProfile />
+        </header>
 
-            <span>{{ me?.firstName }} {{ me?.lastName }}</span>
-
-            <span>Météo</span>
-
-            <UiButton type="button" @click="signOut">
-                <LogOut />
-                Se déconnecter
-            </UiButton>
-        </div>
-
-        <NavigationContainer />
+        <NavigationContainer class="modules" />
     </main>
 </template>
 
 <script setup lang="ts">
-import { LogOut } from '@lucide/vue'
-
 const me = useMe()
-
-const signOut = async () => {
-    const { error } = await authClient.signOut()
-
-    if (error) return
-
-    me.value = null
-    await navigateTo('/connexion')
-}
 </script>
 
 <style scoped>
-.home-content {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 12px;
+main {
+    header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+
+        background-color: var(--color-primary);
+        border-bottom-left-radius: var(--radius-panel);
+        border-bottom-right-radius: var(--radius-panel);
+        padding: calc(24px + env(safe-area-inset-top)) var(--page-margin) 24px;
+
+        div {
+            min-width: 0;
+        }
+
+        h1 {
+            overflow-wrap: anywhere;
+        }
+
+        p::first-letter {
+            text-transform: uppercase;
+        }
+    }
+
+    .modules {
+        padding: 24px var(--page-margin) var(--bottom-margin);
+    }
 }
 </style>

@@ -1,56 +1,83 @@
 <template>
-    <section>
-        <NuxtLink
-            v-for="(item, index) in links"
-            :key="index"
-            class="navigation-link"
-            :to="item.path"
-            :style="[
-                `background: linear-gradient(${item.gradient.join(', ')})`,
-            ]"
-        >
-            <h3>{{ item.label }}</h3>
-            <component :is="item.icon" class="navigation-icon" />
-        </NuxtLink>
-    </section>
+    <nav aria-label="Modules">
+        <section v-for="group in groups" :key="group.label">
+            <h2>{{ group.label }}</h2>
+
+            <div class="tiles">
+                <NuxtLink
+                    v-for="link in group.links"
+                    :key="link.path"
+                    class="tile"
+                    :to="link.path"
+                >
+                    <span
+                        class="bubble"
+                        :style="[`background-color: ${group.color}`]"
+                    >
+                        <component :is="link.icon" />
+                    </span>
+                    {{ link.label }}
+                </NuxtLink>
+            </div>
+        </section>
+    </nav>
 </template>
 
 <script setup lang="ts">
-import { links } from './items.type'
+import { groups } from './items.type'
 </script>
 
 <style scoped>
-section {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 18px;
+nav {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
 
-    background-color: white;
-    border-top-left-radius: 32px;
-    border-top-right-radius: 32px;
-    padding: 18px;
-
-    .navigation-link {
+    section {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 12px;
+    }
 
-        color: black;
-        padding: 18px;
+    .tiles {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+
+        border-radius: var(--radius-tile);
+        background-color: var(--color-card);
+        color: var(--color-black);
+        padding: 16px 4px;
+        font-size: var(--text-note);
+        font-weight: 500;
+        text-align: center;
         text-decoration: none;
-        border-radius: 20px;
-        width: 100%;
-        aspect-ratio: 1/1;
+        transition: scale 120ms ease-out;
 
-        position: relative;
+        &:active {
+            scale: 0.97;
+        }
+    }
 
-        .navigation-icon {
-            height: 80px;
-            width: 80px;
+    .bubble {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-round);
+        width: 56px;
+        height: 56px;
+    }
 
-            position: absolute;
-            bottom: 18px;
-            right: 18px;
+    @media (max-width: 359px) {
+        .tile {
+            font-size: var(--text-caption);
         }
     }
 }

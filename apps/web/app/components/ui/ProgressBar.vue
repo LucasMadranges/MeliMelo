@@ -1,9 +1,9 @@
 <template>
-    <div class="progress-bar">
+    <span class="progress-bar">
         <span
             :style="[`width: ${width}%`, color && `background-color: ${color}`]"
         ></span>
-    </div>
+    </span>
 </template>
 
 <script setup lang="ts">
@@ -20,17 +20,26 @@ const width = computed(() =>
 
 <style scoped>
 .progress-bar {
-    background-color: var(--color-gray);
-    border-radius: 100px;
+    display: block;
+    background-color: var(--color-soft);
+    border-radius: var(--radius-round);
     overflow: hidden;
     width: 100%;
-    height: 6px;
+    height: 8px;
 
     span {
         display: block;
-        background-color: var(--color-black);
-        border-radius: 100px;
+        background-color: var(--color-lagoon);
+        border-radius: var(--radius-round);
         height: 100%;
+        animation: fill 500ms ease-out;
+        transition: width 400ms ease-out;
+    }
+}
+
+@keyframes fill {
+    from {
+        width: 0;
     }
 }
 </style>

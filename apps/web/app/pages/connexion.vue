@@ -1,36 +1,43 @@
 <template>
-    <section>
-        <h1>Notre bulle</h1>
+    <main>
+        <div class="brand">
+            <ConnexionLogo class="logo" />
+        </div>
 
         <form @submit.prevent="signIn">
-            <label for="email">E-mail</label>
-            <input
-                id="email"
-                v-model="email"
-                type="email"
-                autocomplete="email"
-                required
-            />
+            <h1>Content de te revoir</h1>
 
-            <label for="password">Mot de passe</label>
-            <input
-                id="password"
-                v-model="password"
-                type="password"
-                autocomplete="current-password"
-                required
-            />
+            <UiField label="E-mail" :invalid="!!errorMessage">
+                <input
+                    v-model="email"
+                    type="email"
+                    autocomplete="email"
+                    required
+                />
+            </UiField>
 
-            <span v-if="errorMessage" class="error" role="alert">
+            <UiField label="Mot de passe" :invalid="!!errorMessage">
+                <input
+                    v-model="password"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                />
+            </UiField>
+
+            <p v-if="errorMessage" class="error" role="alert">
+                <CircleAlert :size="20" />
                 {{ errorMessage }}
-            </span>
+            </p>
 
-            <button type="submit" :disabled="loading">Se connecter</button>
+            <UiButton type="submit" :disabled="loading">Se connecter</UiButton>
         </form>
-    </section>
+    </main>
 </template>
 
 <script setup lang="ts">
+import { CircleAlert } from '@lucide/vue'
+
 const email = ref('')
 const password = ref('')
 const errorMessage = ref('')
@@ -64,56 +71,61 @@ const signIn = async () => {
 </script>
 
 <style scoped>
-section {
+main {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 24px;
-
+    background-color: var(--color-primary);
     min-height: 100dvh;
-    padding: 18px;
+
+    .brand {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: calc(24px + env(safe-area-inset-top)) 24px 24px;
+
+        .logo {
+            width: 230px;
+        }
+    }
 
     form {
         display: flex;
         flex-direction: column;
+        gap: 24px;
+
+        background-color: var(--color-background);
+        border-top-left-radius: var(--radius-panel);
+        border-top-right-radius: var(--radius-panel);
+        padding: 24px 24px var(--bottom-margin);
+    }
+
+    h1 {
+        font-size: var(--text-secondary-header);
+        font-weight: 600;
+    }
+
+    .error {
+        display: flex;
+        align-items: center;
         gap: 8px;
+        color: var(--color-error);
+        font-size: var(--text-note);
+        font-weight: 500;
+    }
 
-        background-color: white;
-        border-radius: 32px;
-        padding: 24px;
-        width: 100%;
-        max-width: 400px;
+    @media (min-width: 600px) {
+        align-items: center;
+        justify-content: center;
 
-        input {
-            border: 1px solid var(--color-border);
-            border-radius: 12px;
-            padding: 12px;
-            margin-bottom: 8px;
-            font-family: var(--font-family);
-            font-size: var(--text-normal);
+        .brand {
+            flex: none;
         }
 
-        .error {
-            color: var(--color-error);
-            font-size: var(--text-note);
-        }
-
-        button {
-            border: none;
-            border-radius: 100px;
-            background-color: var(--color-black);
-            color: white;
-            padding: 12px;
-            margin-top: 8px;
-            font-family: var(--font-family);
-            font-size: var(--text-normal);
-            cursor: pointer;
-
-            &:disabled {
-                opacity: 0.5;
-                cursor: default;
-            }
+        form {
+            border-radius: var(--radius-panel);
+            padding: 24px;
+            width: 400px;
         }
     }
 }

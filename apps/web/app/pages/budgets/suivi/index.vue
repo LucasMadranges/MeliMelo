@@ -1,92 +1,129 @@
 <template>
-    <div class="budget">
-        <p v-if="error" class="negative" role="alert">
-            Chargement impossible, réessaie plus tard
-        </p>
-
-        <template v-if="suivi">
-            <UiMonthPicker
-                :model-value="month ?? suivi.period.month"
-                @update:model-value="changeMonth"
-            />
-
-            <div class="montant">
+    <BudgetsPage :period="suivi?.period" @change-month="changeMonth">
+        <template v-if="suivi" #top>
+            <div class="planned">
                 <span>Restant prévu ce mois-ci</span>
                 <strong :class="{ negative: suivi.restantPrevu < 0 }">
                     {{ formatAmount(suivi.restantPrevu) }}
                 </strong>
             </div>
+        </template>
 
-            <div class="montant-date">
-                <UiField label="Restant à la date du">
-                    <input
-                        type="date"
-                        :value="suivi.date"
-                        :min="suivi.period.start"
-                        :max="suivi.period.end"
-                        @change="changeDate"
-                    />
-                </UiField>
-                <strong :class="{ negative: suivi.restantDate < 0 }">
+        <p v-if="error" class="negative" role="alert">
+            Chargement impossible, réessaie plus tard
+        </p>
+
+        <div v-else-if="isEmpty" class="empty">
+            <img src="/logos/logo.svg" alt="" width="136" height="91" />
+            <h2>Ton budget est encore vide</h2>
+            <p>
+                Commence par ton revenu : le reste du mois se calcule à partir
+                de lui.
+            </p>
+            <UiButton href="/budgets/revenus">Ajouter un revenu</UiButton>
+        </div>
+
+        <template v-else-if="suivi">
+            <UiCard>
+                <div class="date-line">
+                    <span>Restant à la date du</span>
+                    <label>
+                        {{ formatShortDate(suivi.date) }}
+                        <ChevronDown :size="16" />
+                        <input
+                            type="date"
+                            aria-label="Choisir la date"
+                            :value="suivi.date"
+                            :min="suivi.period.start"
+                            :max="suivi.period.end"
+                            @click="openPicker"
+                            @change="changeDate"
+                        />
+                    </label>
+                </div>
+                <strong
+                    class="amount"
+                    :class="{ negative: suivi.restantDate < 0 }"
+                >
                     {{ formatAmount(suivi.restantDate) }}
                 </strong>
-            </div>
+            </UiCard>
 
             <section>
                 <h2>Pochettes</h2>
-                <p v-if="!suivi.pochettes.length">Aucune pochette.</p>
-                <div
-                    v-for="pochette in suivi.pochettes"
-                    :key="pochette.id"
-                    class="card"
-                >
-                    <span class="label">{{ pochette.name }}</span>
-                    <BudgetsPochetteUsage :pochette="pochette" />
-                </div>
+                <UiCard>
+                    <p v-if="!suivi.pochettes.length">Aucune pochette.</p>
+                    <ul v-else>
+                        <li
+                            v-for="pochette in suivi.pochettes"
+                            :key="pochette.id"
+                        >
+                            <BudgetsBubble :pochette="pochette" />
+                            <span class="name">{{ pochette.name }}</span>
+                            <strong
+                                :class="{ negative: pochette.remaining < 0 }"
+                            >
+                                {{ formatShortAmount(pochette.remaining) }}
+                            </strong>
+                            <span class="details">
+                                {{
+                                    pochette.remaining < 0
+                                        ? 'dépassée'
+                                        : `reste sur ${formatShortAmount(pochette.amount)}`
+                                }}
+                            </span>
+                        </li>
+                    </ul>
+                </UiCard>
             </section>
 
             <section>
                 <h2>Dépenses par type</h2>
-                <UiTypesChart v-if="suivi.types.length" :types="suivi.types" />
-                <p v-else>Aucune dépense ce mois-ci.</p>
+                <UiCard>
+                    <UiTypesChart
+                        v-if="suivi.types.length"
+                        :types="suivi.types"
+                    />
+                    <p v-else>Aucune dépense ce mois-ci.</p>
+                </UiCard>
             </section>
 
             <section>
                 <h2>Épargne</h2>
-                <p v-if="!suivi.epargnes.length">Aucune épargne.</p>
-                <div
+                <UiCard v-if="!suivi.epargnes.length">
+                    <p>Aucune épargne.</p>
+                </UiCard>
+                <BudgetsEpargneCard
                     v-for="epargne in suivi.epargnes"
                     :key="epargne.id"
-                    class="card"
-                >
-                    <div class="card-title">
-                        <span class="label">{{ epargne.name }}</span>
-                        <span>{{ formatAmount(epargne.saved) }}</span>
-                    </div>
-                    <BudgetsEpargneProgress :epargne="epargne" />
-                </div>
+                    :epargne="epargne"
+                />
             </section>
         </template>
-    </div>
+    </BudgetsPage>
 </template>
 
 <script setup lang="ts">
-import type { Suivi } from '~/utils/budget.type'
+import { ChevronDown } from '@lucide/vue'
+import type { Revenu } from '~/utils/budget.type'
 
-const api = useApi()
-const month = ref<string>()
-const date = ref<string>()
+const { suivi: suiviRequest, date, changeMonth } = useSuivi()
+const [{ data: suivi, error }, { data: revenus }] = await Promise.all([
+    suiviRequest,
+    useBudgetItems<Revenu>('revenus'),
+])
 
-const { data: suivi, error } = await useAsyncData(
-    'suivi',
+const isEmpty = computed(
     () =>
-        api<Suivi>('suivi', { query: { mois: month.value, date: date.value } }),
-    { watch: [month, date] }
+        !revenus.value.length &&
+        !suivi.value?.pochettes.length &&
+        !suivi.value?.types.length &&
+        !suivi.value?.epargnes.length &&
+        !suivi.value?.restantDate
 )
 
-const changeMonth = (value: string) => {
-    month.value = value
-    date.value = undefined
+const openPicker = (event: Event) => {
+    ;(event.target as HTMLInputElement).showPicker?.()
 }
 
 const changeDate = (event: Event) => {
@@ -102,69 +139,114 @@ const changeDate = (event: Event) => {
 </script>
 
 <style scoped>
-.budget {
+.planned {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    align-items: center;
+    gap: 4px;
 
-    .montant {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-
-        strong {
-            font-size: 36px;
-            font-weight: 500;
-        }
+    span {
+        font-weight: 500;
     }
 
-    .montant-date {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 12px;
-
-        strong {
-            font-size: var(--text-secondary-subtitle);
-            font-weight: 500;
-            line-height: 46px;
-        }
+    strong {
+        font-family: var(--font-montserrat);
+        font-size: min(var(--text-amount), 11vw);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.2;
+        white-space: nowrap;
     }
+}
 
-    section {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-    }
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    text-align: center;
+}
 
-    .card {
+.date-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    label {
         display: flex;
-        flex-direction: column;
+        align-items: center;
         gap: 8px;
 
-        border: 1px solid var(--color-border);
-        border-radius: 12px;
-        padding: 12px;
+        position: relative;
+        border-radius: var(--radius-round);
+        background-color: var(--color-soft);
+        padding: 0 12px;
+        min-height: 44px;
         font-size: var(--text-note);
+        font-weight: 500;
+        white-space: nowrap;
 
-        .card-title {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            gap: 12px;
-            font-size: var(--text-normal);
-        }
-
-        .label {
-            font-size: var(--text-important);
-            font-weight: 500;
-            overflow-wrap: anywhere;
+        &:focus-within {
+            outline: 2px solid var(--color-lagoon);
         }
     }
 
-    .negative {
-        color: var(--color-error);
+    input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
     }
+}
+
+.amount {
+    font-family: var(--font-montserrat);
+    font-size: var(--text-primary-header);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 8px;
+    list-style: none;
+
+    li {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        text-align: center;
+    }
+
+    .name {
+        font-size: var(--text-note);
+        font-weight: 500;
+        overflow-wrap: anywhere;
+    }
+
+    strong {
+        font-family: var(--font-montserrat);
+        font-weight: 600;
+    }
+
+    .details {
+        color: var(--color-text-soft);
+        font-size: var(--text-caption);
+    }
+}
+
+.negative {
+    color: var(--color-error);
 }
 </style>

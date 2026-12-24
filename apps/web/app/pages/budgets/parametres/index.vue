@@ -1,7 +1,5 @@
 <template>
-    <div class="parametres">
-        <h1>Paramètres</h1>
-
+    <BudgetsPage>
         <form @submit.prevent="saveDay">
             <UiField label="Mon mois commence le">
                 <select v-model="day" @change="message = ''">
@@ -20,43 +18,50 @@
                     Tes mois passés seront redécoupés, tes transactions ne
                     changent pas.
                 </p>
-                <button type="submit" :disabled="loading">Enregistrer</button>
+                <UiButton type="submit" :disabled="loading">
+                    Enregistrer
+                </UiButton>
             </template>
 
             <p v-if="message" role="status">{{ message }}</p>
         </form>
 
-        <BudgetsSection
-            title="Types de dépense"
-            level="h2"
-            empty-text="Ajoute par exemple Courses, Voiture ou Maison."
-            :is-empty="!types.length"
-            :error="error"
-            @add="openForm()"
-        >
-            <BudgetsRow
-                v-for="type in types"
-                :key="type.id"
-                :name="type.name"
-                :color="type.color"
-                @click="openForm(type)"
+        <section>
+            <h2>Types de dépense</h2>
+
+            <BudgetsStatus
+                :is-empty="!types.length"
+                empty-text="Ajoute par exemple Courses, Voiture ou Maison."
+                :error="error"
             />
 
-            <BudgetsFormDialog
-                :title="form.id ? 'Modifier le type' : 'Ajouter un type'"
-                :form="form"
-                @submit="form.save(fields)"
-            >
-                <UiField label="Nom">
-                    <input v-model="fields.name" maxlength="60" required />
-                </UiField>
+            <BudgetsList v-if="types.length">
+                <BudgetsRow
+                    v-for="type in types"
+                    :key="type.id"
+                    :name="type.name"
+                    :color="type.color"
+                    @click="openForm(type)"
+                />
+            </BudgetsList>
+        </section>
 
-                <UiField label="Couleur">
-                    <input v-model="fields.color" type="color" />
-                </UiField>
-            </BudgetsFormDialog>
-        </BudgetsSection>
-    </div>
+        <UiButton @click="openForm()">Ajouter un type</UiButton>
+
+        <BudgetsFormDialog
+            :title="form.id ? 'Modifier le type' : 'Ajouter un type'"
+            :form="form"
+            @submit="form.save(fields)"
+        >
+            <UiField label="Nom">
+                <input v-model="fields.name" maxlength="60" required />
+            </UiField>
+
+            <UiField label="Couleur">
+                <input v-model="fields.color" type="color" />
+            </UiField>
+        </BudgetsFormDialog>
+    </BudgetsPage>
 </template>
 
 <script setup lang="ts">
@@ -110,30 +115,15 @@ const openForm = (type?: BudgetType) => {
 </script>
 
 <style scoped>
-.parametres {
+form,
+section {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 12px;
+}
 
-    form {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-
-        p {
-            font-size: var(--text-note);
-        }
-
-        button {
-            border: none;
-            border-radius: 100px;
-            background-color: var(--color-black);
-            color: white;
-            padding: 14px;
-            font-family: var(--font-family);
-            font-size: var(--text-normal);
-            cursor: pointer;
-        }
-    }
+form p {
+    color: var(--color-text-soft);
+    font-size: var(--text-note);
 }
 </style>

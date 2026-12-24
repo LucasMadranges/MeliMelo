@@ -1,21 +1,31 @@
 <template>
-    <BudgetsSection
-        title="Revenus"
-        empty-text="Ajoute ton salaire et tes aides pour commencer."
-        :is-empty="!revenus.length"
-        :total="`${formatAmount(total)} par mois`"
-        :error="error"
-        @add="openForm()"
-    >
-        <BudgetsRow
-            v-for="revenu in revenus"
-            :key="revenu.id"
-            :name="revenu.name"
-            :amount="formatAmount(revenu.amount)"
-            @click="openForm(revenu)"
-        >
-            Le {{ revenu.day }} du mois
-        </BudgetsRow>
+    <BudgetsPage>
+        <BudgetsTotal
+            v-if="revenus.length"
+            label="Total par mois"
+            :amount="total"
+        />
+
+        <BudgetsStatus
+            :is-empty="!revenus.length"
+            empty-text="Ajoute ton salaire et tes aides pour commencer."
+            :error="error"
+        />
+
+        <BudgetsList v-if="revenus.length">
+            <BudgetsRow
+                v-for="revenu in revenus"
+                :key="revenu.id"
+                :name="revenu.name"
+                :amount="formatAmount(revenu.amount)"
+                color="var(--color-positive)"
+                @click="openForm(revenu)"
+            >
+                Le {{ formatDay(revenu.day) }} du mois
+            </BudgetsRow>
+        </BudgetsList>
+
+        <UiButton @click="openForm()">Ajouter un revenu</UiButton>
 
         <BudgetsFormDialog
             :title="form.id ? 'Modifier le revenu' : 'Ajouter un revenu'"
@@ -40,7 +50,7 @@
                 />
             </UiField>
         </BudgetsFormDialog>
-    </BudgetsSection>
+    </BudgetsPage>
 </template>
 
 <script setup lang="ts">

@@ -1,5 +1,5 @@
 <template>
-    <label>
+    <label :class="{ invalid }">
         <span>{{ label }}</span>
         <slot />
     </label>
@@ -8,6 +8,7 @@
 <script setup lang="ts">
 defineProps<{
     label: string
+    invalid?: boolean
 }>()
 </script>
 
@@ -15,23 +16,38 @@ defineProps<{
 label {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
+
+    span {
+        font-size: var(--text-note);
+        font-weight: 500;
+    }
 
     :slotted(input),
     :slotted(select) {
         border: 1px solid var(--color-border);
-        border-radius: 12px;
-        background-color: white;
-        color: var(--color-black);
-        padding: 12px;
+        border-radius: var(--radius-field);
+        background-color: var(--color-card);
+        padding: 12px 16px;
         width: 100%;
-        min-height: 46px;
-        font-family: var(--font-family);
-        font-size: var(--text-normal);
+        height: 56px;
+    }
+
+    /* Flèche ChevronDown de Lucide, alignée sur la marge du champ */
+    :slotted(select) {
+        appearance: none;
+        background: var(--color-card)
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231f1a14' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+            no-repeat right 16px center;
+        padding-right: 48px;
     }
 
     :slotted(input[type='color']) {
-        padding: 6px;
+        padding: 8px;
+    }
+
+    &.invalid :slotted(input) {
+        border: 2px solid var(--color-error);
     }
 }
 </style>

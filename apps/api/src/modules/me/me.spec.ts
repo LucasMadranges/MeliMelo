@@ -105,6 +105,7 @@ describe('me', () => {
         expect(response.status).toBe(200)
         expect(response.body).toEqual({
             id: expect.any(String) as string,
+            email,
             firstName: 'Alice',
             lastName: 'Durand',
         })

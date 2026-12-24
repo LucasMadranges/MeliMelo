@@ -8,6 +8,7 @@ import {
 } from '../../../test/app'
 import { db } from '../../database/database'
 import { user } from '../../database/schema'
+import { getPeriodOf, getToday } from './period'
 
 interface BudgetType {
     id: number
@@ -42,6 +43,7 @@ describe('parametres et types', () => {
     it('renvoie 1 par défaut puis le jour choisi, pour chaque personne', async () => {
         expect((await alice('get', 'parametres')).body).toEqual({
             monthStartDay: 1,
+            currentMonth: getPeriodOf(getToday(), 1).month,
         })
 
         expect(
@@ -50,8 +52,9 @@ describe('parametres et types', () => {
 
         expect((await alice('get', 'parametres')).body).toEqual({
             monthStartDay: 25,
+            currentMonth: getPeriodOf(getToday(), 25).month,
         })
-        expect((await bob('get', 'parametres')).body).toEqual({
+        expect((await bob('get', 'parametres')).body).toMatchObject({
             monthStartDay: 1,
         })
     })

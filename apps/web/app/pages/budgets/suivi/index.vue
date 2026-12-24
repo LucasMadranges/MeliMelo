@@ -1,133 +1,170 @@
 <template>
     <div class="budget">
-        <h1>Octobre</h1>
+        <p v-if="error" class="negative" role="alert">
+            Chargement impossible, réessaie plus tard
+        </p>
 
-        <span>Montant restant ce mois-ci :</span>
+        <template v-if="suivi">
+            <UiMonthPicker
+                :model-value="month ?? suivi.period.month"
+                @update:model-value="changeMonth"
+            />
 
-        <div class="montant">
-            <span class="montant-number">2418 </span>
-            €
-        </div>
-
-        <span class="montant-prevision-text"
-            >Montant restant en prévision :</span
-        >
-
-        <div class="montant-prevision">
-            <span class="montant-number-prevision">2418 </span>
-            €
-        </div>
-
-        <div>Graphique</div>
-
-        <div
-            v-for="pochette in pochettes"
-            :key="pochette.label"
-            class="pochettes"
-        >
-            <div class="pochette">
-                <div class="pochette-title">
-                    <span class="label">{{ pochette.label }}</span>
-                    -
-                    <div class="pochette-percentage">
-                        <span>{{ pochette.percentage }}</span>
-                        <span class="percentage">%</span>
-                    </div>
-                </div>
-
-                <div class="progress-bar">
-                    <span
-                        :style="[
-                            `width: ${pochette.percentage}%; background-color: ${pochette.color}`,
-                        ]"
-                    ></span>
-                </div>
+            <div class="montant">
+                <span>Restant prévu ce mois-ci</span>
+                <strong :class="{ negative: suivi.restantPrevu < 0 }">
+                    {{ formatAmount(suivi.restantPrevu) }}
+                </strong>
             </div>
-        </div>
+
+            <div class="montant-date">
+                <UiField label="Restant à la date du">
+                    <input
+                        type="date"
+                        :value="suivi.date"
+                        :min="suivi.period.start"
+                        :max="suivi.period.end"
+                        @change="changeDate"
+                    />
+                </UiField>
+                <strong :class="{ negative: suivi.restantDate < 0 }">
+                    {{ formatAmount(suivi.restantDate) }}
+                </strong>
+            </div>
+
+            <section>
+                <h2>Pochettes</h2>
+                <p v-if="!suivi.pochettes.length">Aucune pochette.</p>
+                <div
+                    v-for="pochette in suivi.pochettes"
+                    :key="pochette.id"
+                    class="card"
+                >
+                    <span class="label">{{ pochette.name }}</span>
+                    <BudgetsPochetteUsage :pochette="pochette" />
+                </div>
+            </section>
+
+            <section>
+                <h2>Dépenses par type</h2>
+                <UiTypesChart v-if="suivi.types.length" :types="suivi.types" />
+                <p v-else>Aucune dépense ce mois-ci.</p>
+            </section>
+
+            <section>
+                <h2>Épargne</h2>
+                <p v-if="!suivi.epargnes.length">Aucune épargne.</p>
+                <div
+                    v-for="epargne in suivi.epargnes"
+                    :key="epargne.id"
+                    class="card"
+                >
+                    <div class="card-title">
+                        <span class="label">{{ epargne.name }}</span>
+                        <span>{{ formatAmount(epargne.saved) }}</span>
+                    </div>
+                    <BudgetsEpargneProgress :epargne="epargne" />
+                </div>
+            </section>
+        </template>
     </div>
 </template>
 
 <script setup lang="ts">
-import { pochettes } from './pochettes.type'
+import type { Suivi } from '~/utils/budget.type'
+
+const api = useApi()
+const month = ref<string>()
+const date = ref<string>()
+
+const { data: suivi, error } = await useAsyncData(
+    'suivi',
+    () =>
+        api<Suivi>('suivi', { query: { mois: month.value, date: date.value } }),
+    { watch: [month, date] }
+)
+
+const changeMonth = (value: string) => {
+    month.value = value
+    date.value = undefined
+}
+
+const changeDate = (event: Event) => {
+    const input = event.target as HTMLInputElement
+
+    if (!input.validity.valid) {
+        input.value = suivi.value?.date ?? ''
+        return
+    }
+
+    date.value = input.value || undefined
+}
 </script>
 
 <style scoped>
 .budget {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 24px;
 
     .montant {
         display: flex;
-        align-items: center;
+        flex-direction: column;
         gap: 4px;
 
-        .montant-number {
+        strong {
             font-size: 36px;
             font-weight: 500;
         }
     }
 
-    .montant-prevision-text {
-        font-size: 14px;
-    }
-
-    .montant-prevision {
+    .montant-date {
         display: flex;
-        align-items: center;
-        gap: 4px;
-        font-size: 14px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
 
-        .montant-number-prevision {
-            font-size: 20px;
+        strong {
+            font-size: var(--text-secondary-subtitle);
             font-weight: 500;
+            line-height: 46px;
         }
     }
 
-    .pochettes {
-        .pochette {
+    section {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .card {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        border: 1px solid var(--color-border);
+        border-radius: 12px;
+        padding: 12px;
+        font-size: var(--text-note);
+
+        .card-title {
             display: flex;
-            flex-direction: column;
-            gap: 8px;
-
-            border: 1px solid var(--color-border);
-            border-radius: 12px;
-            padding: 12px;
-
-            .pochette-title {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-
-                .label {
-                    font-size: var(--text-primary-subtitle);
-                    font-weight: 500;
-                }
-
-                .pochette-percentage {
-                    display: flex;
-                    align-items: center;
-                    gap: 4px;
-
-                    .percentage {
-                        font-size: var(--text-caption);
-                    }
-                }
-            }
-
-            .progress-bar {
-                background-color: var(--color-gray);
-                border-radius: 100px;
-                width: 100%;
-                height: 6px;
-
-                span {
-                    display: block;
-                    border-radius: 100px;
-                    height: 100%;
-                }
-            }
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: var(--text-normal);
         }
+
+        .label {
+            font-size: var(--text-important);
+            font-weight: 500;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .negative {
+        color: var(--color-error);
     }
 }
 </style>

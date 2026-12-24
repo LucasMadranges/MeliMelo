@@ -56,6 +56,7 @@ describe('WeatherService', () => {
             temperature: 8,
             code: 2,
             isDay: true,
+            updatedAt: Date.now(),
             days: [
                 { date: '2027-01-12', code: 3, max: 7, min: 0 },
                 { date: '2027-01-13', code: 61, max: 9, min: -3 },

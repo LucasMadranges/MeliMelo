@@ -26,24 +26,15 @@
 </template>
 
 <script setup lang="ts">
-import type { Weather } from './weather.type'
+const { weather, today } = await useWeather()
 
-const api = useApi('/api')
-const today = getToday()
-
-// En cas d'erreur, l'accueil s'affiche simplement sans météo
-const { data } = await useAsyncData('weather', () =>
-    api<{ weather: Weather | null }>('weather')
-)
-
-const weather = computed(() => data.value?.weather)
 const sky = computed(
     () => weather.value && getSky(weather.value.code, weather.value.isDay)
 )
 const days = computed(() =>
     weather.value?.days.map((day) => ({
         ...day,
-        label: getDayLabel(day.date, today),
+        label: getDayLabel(day.date, today.value),
         sky: getSky(day.code, true),
     }))
 )

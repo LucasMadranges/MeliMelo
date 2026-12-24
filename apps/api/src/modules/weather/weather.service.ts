@@ -83,6 +83,7 @@ export class WeatherService {
                 temperature: round(temperature),
                 code,
                 isDay: isDay === 1,
+                updatedAt: Date.now(),
                 days: getDays(response),
             }
         } catch (error) {

@@ -10,6 +10,7 @@ export interface Weather {
     // Code météo de l'OMM, traduit dans l'app
     code: number
     isDay: boolean
+    updatedAt: number
     // Hier, aujourd'hui et les 5 jours suivants
     days: WeatherDay[]
 }

@@ -38,8 +38,12 @@ export async function createTestUser(
     )
 }
 
-// Renvoie une fonction qui appelle /api/budget avec la session de la personne
-export async function signInAs(app: TestApp, firstName: string) {
+// Renvoie une fonction qui appelle l'API d'un module avec la session de la personne
+export async function signInAs(
+    app: TestApp,
+    firstName: string,
+    module = 'budget'
+) {
     const signIn = await request(app.getHttpServer())
         .post('/api/auth/sign-in/email')
         .set('Origin', 'http://localhost:3000')
@@ -52,7 +56,7 @@ export async function signInAs(app: TestApp, firstName: string) {
         body?: object
     ) => {
         const response = await request(app.getHttpServer())
-            [method](`/api/budget/${path}`)
+            [method](`/api/${module}/${path}`)
             .set('Cookie', cookie)
             .send(body)
 

@@ -1,0 +1,39 @@
+import { applyDecorators } from '@nestjs/common'
+import { Transform } from 'class-transformer'
+import {
+    IsISO8601,
+    IsNotEmpty,
+    IsOptional,
+    IsString,
+    Matches,
+    MaxLength,
+} from 'class-validator'
+
+const trim = ({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value
+
+export const IsName = () =>
+    applyDecorators(
+        Transform(trim),
+        IsString({ message: 'Le nom est obligatoire' }),
+        IsNotEmpty({ message: 'Le nom est obligatoire' }),
+        MaxLength(60, { message: 'Le nom est trop long' })
+    )
+
+export const IsDate = () => {
+    const message = "La date n'est pas valide"
+
+    return applyDecorators(
+        Matches(/^\d{4}-\d{2}-\d{2}$/, { message }),
+        IsISO8601({ strict: true }, { message })
+    )
+}
+
+// Un texte vide est enregistré comme absent
+export const IsOptionalText = (maxLength = 60) =>
+    applyDecorators(
+        Transform((params) => trim(params) || null),
+        IsOptional(),
+        IsString({ message: "Le texte n'est pas valide" }),
+        MaxLength(maxLength, { message: 'Le texte est trop long' })
+    )

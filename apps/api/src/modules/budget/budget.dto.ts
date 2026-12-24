@@ -1,32 +1,18 @@
 import { applyDecorators } from '@nestjs/common'
-import { Transform } from 'class-transformer'
 import {
     IsHexColor,
     IsIn,
     IsInt,
-    IsISO8601,
-    IsNotEmpty,
     IsOptional,
-    IsString,
     Length,
     Matches,
     Max,
-    MaxLength,
     Min,
     ValidateIf,
 } from 'class-validator'
+import { IsDate, IsName } from '../../validation'
 
 export type TransactionKind = 'depense' | 'revenu' | 'epargne'
-
-const IsName = () =>
-    applyDecorators(
-        Transform(({ value }: { value: unknown }) =>
-            typeof value === 'string' ? value.trim() : value
-        ),
-        IsString({ message: 'Le nom est obligatoire' }),
-        IsNotEmpty({ message: 'Le nom est obligatoire' }),
-        MaxLength(60, { message: 'Le nom est trop long' })
-    )
 
 const IsDay = () => {
     const message = 'Le jour doit être entre 1 et 31'
@@ -46,15 +32,6 @@ const IsAmount = () => {
         IsInt({ message }),
         Min(1, { message }),
         Max(1_000_000_000, { message: 'Le montant est trop élevé' })
-    )
-}
-
-const IsDate = () => {
-    const message = "La date n'est pas valide"
-
-    return applyDecorators(
-        Matches(/^\d{4}-\d{2}-\d{2}$/, { message }),
-        IsISO8601({ strict: true }, { message })
     )
 }
 

@@ -30,7 +30,7 @@ export function getToday(): string {
 }
 
 // Le 31 février devient le dernier jour de février
-function toDate(month: string, day: number): string {
+export function toDate(month: string, day: number): string {
     const lastDay = Number(addDays(`${shiftMonth(month, 1)}-01`, -1).slice(8))
 
     return `${month}-${String(Math.min(day, lastDay)).padStart(2, '0')}`

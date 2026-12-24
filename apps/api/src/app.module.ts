@@ -1,23 +1,29 @@
 import { Module, ValidationPipe } from '@nestjs/common'
-import { APP_PIPE } from '@nestjs/core'
-import { AuthModule } from '@thallesp/nestjs-better-auth'
+import { APP_GUARD, APP_PIPE } from '@nestjs/core'
+import { AuthGuard, AuthModule } from '@thallesp/nestjs-better-auth'
 import { AppController } from './app.controller'
 import { AppService } from './app.service'
 import { auth } from './modules/auth/auth'
+import { InvitationGuard } from './modules/auth/invitation.guard'
 import { BudgetModule } from './modules/budget/budget.module'
+import { ComptesModule } from './modules/comptes/comptes.module'
 import { MeModule } from './modules/me/me.module'
 import { WeatherModule } from './modules/weather/weather.module'
 
 @Module({
     imports: [
-        AuthModule.forRoot({ auth }),
+        AuthModule.forRoot({ auth, disableGlobalAuthGuard: true }),
         BudgetModule,
+        ComptesModule,
         MeModule,
         WeatherModule,
     ],
     controllers: [AppController],
     providers: [
         AppService,
+        // Dans cet ordre : la connexion, puis le mot de passe temporaire
+        { provide: APP_GUARD, useClass: AuthGuard },
+        { provide: APP_GUARD, useClass: InvitationGuard },
         {
             provide: APP_PIPE,
             useValue: new ValidationPipe({ whitelist: true, transform: true }),

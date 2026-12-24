@@ -3,7 +3,9 @@ import { Test } from '@nestjs/testing'
 import type { Server } from 'node:http'
 import request from 'supertest'
 import { AppModule } from '../src/app.module'
-import { createAuth } from '../src/modules/auth/auth'
+import { db } from '../src/database/database'
+import type { Role } from '../src/modules/comptes/compte.type'
+import { insertUser } from '../src/modules/comptes/insert-user'
 
 export type TestApp = INestApplication<Server>
 
@@ -21,16 +23,19 @@ export async function createTestApp(): Promise<TestApp> {
     return app
 }
 
-export async function createTestUser(firstName: string): Promise<void> {
-    await createAuth(false).api.signUpEmail({
-        body: {
+export async function createTestUser(
+    firstName: string,
+    role: Role = 'member'
+): Promise<void> {
+    await db.transaction((transaction) =>
+        insertUser(transaction, {
             email: `${firstName.toLowerCase()}@test.fr`,
             password,
-            name: `${firstName} Durand`,
             firstName,
             lastName: 'Durand',
-        },
-    })
+            role,
+        })
+    )
 }
 
 // Renvoie une fonction qui appelle /api/budget avec la session de la personne

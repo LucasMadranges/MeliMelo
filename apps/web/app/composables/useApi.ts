@@ -1,9 +1,9 @@
-export const useApi = () => {
+export const useApi = (baseURL = '/api/budget') => {
     const nuxtApp = useNuxtApp()
     const me = useMe()
 
     return $fetch.create({
-        baseURL: '/api/budget',
+        baseURL,
         headers: useRequestHeaders(['cookie']),
         async onResponseError({ response }) {
             if (response.status !== 401) return

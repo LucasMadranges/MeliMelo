@@ -1,15 +1,7 @@
 import { createInterface } from 'node:readline/promises'
 import { Writable } from 'node:stream'
-import { APIError } from 'better-auth/api'
 import { db } from '../database/database'
-import { createAuth } from '../modules/auth/auth'
-
-interface NewUser {
-    email: string
-    firstName: string
-    lastName: string
-    password: string
-}
+import { insertUser, type NewUser } from '../modules/comptes/insert-user'
 
 type Validator = (value: string) => string | undefined
 
@@ -26,32 +18,13 @@ export const validators = {
             : 'Le mot de passe doit faire au moins 8 caractères',
 }
 
-export async function createUser({
-    email,
-    firstName,
-    lastName,
-    password,
-}: NewUser): Promise<void> {
-    try {
-        await createAuth(false).api.signUpEmail({
-            body: {
-                email,
-                password,
-                name: `${firstName} ${lastName}`,
-                firstName,
-                lastName,
-            },
-        })
-    } catch (error) {
-        if (
-            error instanceof APIError &&
-            error.body?.code?.startsWith('USER_ALREADY_EXISTS')
-        ) {
-            throw new Error('Un compte existe déjà avec cet e-mail')
-        }
-
-        throw error
-    }
+// Les comptes créés ici sont administrateurs : ils peuvent inviter les autres
+export async function createUser(
+    person: Omit<NewUser, 'role' | 'invitedAt'>
+): Promise<void> {
+    await db.transaction((transaction) =>
+        insertUser(transaction, { ...person, role: 'admin' })
+    )
 }
 
 async function main() {

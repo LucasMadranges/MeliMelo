@@ -1,12 +1,3 @@
-const defaultMessage = 'Enregistrement impossible, réessaie plus tard'
-
-const getMessage = (error: unknown): string => {
-    const message = (error as { data?: { message?: string | string[] } }).data
-        ?.message
-
-    return (Array.isArray(message) ? message[0] : message) ?? defaultMessage
-}
-
 // État d'un formulaire d'ajout ou de modification
 export const useBudgetForm = (
     path: string,
@@ -15,8 +6,7 @@ export const useBudgetForm = (
     const api = useApi()
     const isOpen = ref(false)
     const id = ref<number | null>(null)
-    const errorMessage = ref('')
-    const loading = ref(false)
+    const { errorMessage, loading, send: sendRequest } = useRequest()
 
     const open = (itemId: number | null = null) => {
         id.value = itemId
@@ -25,18 +15,12 @@ export const useBudgetForm = (
     }
 
     const send = async (request: () => Promise<unknown>) => {
-        loading.value = true
-        errorMessage.value = ''
-
-        try {
+        const isSaved = await sendRequest(async () => {
             await request()
             await onSaved()
-            isOpen.value = false
-        } catch (error) {
-            errorMessage.value = getMessage(error)
-        } finally {
-            loading.value = false
-        }
+        })
+
+        if (isSaved) isOpen.value = false
     }
 
     const save = (body: object) =>

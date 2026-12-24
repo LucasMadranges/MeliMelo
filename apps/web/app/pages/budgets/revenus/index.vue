@@ -12,7 +12,7 @@
             :error="error"
         />
 
-        <BudgetsList v-if="revenus.length">
+        <UiList v-if="revenus.length">
             <BudgetsRow
                 v-for="revenu in revenus"
                 :key="revenu.id"
@@ -23,7 +23,7 @@
             >
                 Le {{ formatDay(revenu.day) }} du mois
             </BudgetsRow>
-        </BudgetsList>
+        </UiList>
 
         <UiButton @click="openForm()">Ajouter un revenu</UiButton>
 

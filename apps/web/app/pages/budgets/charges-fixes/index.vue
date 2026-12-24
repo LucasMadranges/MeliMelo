@@ -14,11 +14,7 @@
             :error="error"
         />
 
-        <BudgetsList
-            v-for="group in groups"
-            :key="group.label"
-            :title="group.label"
-        >
+        <UiList v-for="group in groups" :key="group.label" :title="group.label">
             <BudgetsRow
                 v-for="charge in group.items"
                 :key="charge.id"
@@ -29,7 +25,7 @@
             >
                 {{ getDetails(charge) }}
             </BudgetsRow>
-        </BudgetsList>
+        </UiList>
 
         <UiButton v-if="types.length" @click="openForm()">
             Ajouter une charge fixe

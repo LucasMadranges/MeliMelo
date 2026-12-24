@@ -35,7 +35,7 @@
                 :error="error"
             />
 
-            <BudgetsList v-if="types.length">
+            <UiList v-if="types.length">
                 <BudgetsRow
                     v-for="type in types"
                     :key="type.id"
@@ -43,7 +43,7 @@
                     :color="type.color"
                     @click="openForm(type)"
                 />
-            </BudgetsList>
+            </UiList>
         </section>
 
         <UiButton @click="openForm()">Ajouter un type</UiButton>

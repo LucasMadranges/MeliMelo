@@ -28,6 +28,7 @@ describe('createUser', () => {
             name: 'Bob Martin',
             firstName: 'Bob',
             lastName: 'Martin',
+            role: 'admin',
         })
     })
 

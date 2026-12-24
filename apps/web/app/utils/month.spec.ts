@@ -4,6 +4,7 @@ import {
     formatMonth,
     formatPeriod,
     formatShortDate,
+    formatTimestamp,
     shiftMonth,
 } from './month'
 
@@ -29,4 +30,9 @@ it('écrit les périodes', () => {
     expect(formatPeriod('2026-12-25', '2027-01-24')).toBe(
         'Du 25 décembre au 24 janvier'
     )
+})
+
+it("écrit le jour d'un instant à l'heure de Paris", () => {
+    expect(formatTimestamp('2027-01-18T22:59:00Z')).toBe('18 janvier')
+    expect(formatTimestamp('2027-01-18T23:30:00Z')).toBe('19 janvier')
 })

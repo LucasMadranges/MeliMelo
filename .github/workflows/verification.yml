@@ -33,3 +33,33 @@ jobs:
             - name: TypeScript
               if: ${{ !cancelled() && steps.install.outcome == 'success' }}
               run: pnpm typecheck
+
+    tests:
+        name: Tests de l'API
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        services:
+            db:
+                image: postgres:17-alpine
+                env:
+                    POSTGRES_PASSWORD: tests
+                    POSTGRES_DB: melimelo_test
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd pg_isready
+                    --health-interval 2s
+                    --health-timeout 3s
+                    --health-retries 15
+        env:
+            TEST_DATABASE_URL: postgres://postgres:tests@127.0.0.1:5432/melimelo_test
+            BETTER_AUTH_SECRET: uniquement-pour-les-tests-de-la-ci
+        steps:
+            - uses: actions/checkout@v7
+            - uses: pnpm/action-setup@v6
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm --dir apps/api test

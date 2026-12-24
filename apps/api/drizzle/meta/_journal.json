@@ -36,6 +36,13 @@
             "when": 1798132308023,
             "tag": "0004_animaux",
             "breakpoints": true
+        },
+        {
+            "idx": 5,
+            "version": "7",
+            "when": 1798133523852,
+            "tag": "0005_photos_s3",
+            "breakpoints": true
         }
     ]
 }

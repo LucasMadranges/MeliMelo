@@ -18,6 +18,7 @@ import {
 } from '../../../test/app'
 import { db } from '../../database/database'
 import { chats, photos, user } from '../../database/schema'
+import { StorageService } from '../storage/storage.service'
 
 interface Item {
     id: number
@@ -278,6 +279,31 @@ describe('animaux', () => {
         ).toBe(409)
     })
 
+    it('répond 404 si le fichier de la photo a disparu', async () => {
+        const id = await addPhoto()
+        const [{ key }] = await db.select().from(photos)
+        await app.get(StorageService).remove(key)
+
+        expect((await alice('get', `photos/${id}`)).status).toBe(404)
+    })
+
+    it("n'enregistre rien si le stockage ne répond pas", async () => {
+        const storage = app.get(StorageService)
+        vi.spyOn(storage, 'save').mockRejectedValueOnce(new Error('arrêté'))
+
+        const response = await upload(jpeg)
+        expect(response.status).toBe(502)
+        expect(await db.$count(photos)).toBe(0)
+    })
+
+    it('enregistre la fiche même si une photo ne peut pas être effacée', async () => {
+        const storage = app.get(StorageService)
+        vi.spyOn(storage, 'remove').mockRejectedValueOnce(new Error('arrêté'))
+        await makeOld(await addPhoto())
+
+        expect((await alice('put', chat, moka)).status).toBe(200)
+    })
+
     it('supprime les photos qui ne servent plus', async () => {
         const [first, second, product, recent] = [
             await addPhoto(),
@@ -289,6 +315,11 @@ describe('animaux', () => {
         await add(`${chat}/produits`, { ...patee, photoId: product })
         await Promise.all([first, second, product].map(makeOld))
 
+        const storage = app.get(StorageService)
+        const [{ key: unusedKey }] = await db
+            .select({ key: photos.key })
+            .from(photos)
+            .where(eq(photos.id, second))
         const ids = async () =>
             (await db.select({ id: photos.id }).from(photos))
                 .map(({ id }) => id)
@@ -296,6 +327,7 @@ describe('animaux', () => {
 
         await alice('put', chat, { ...moka, photoId: first })
         expect(await ids()).toEqual([first, product, recent])
+        expect(await storage.get(unusedKey)).toBeNull()
 
         await alice('delete', chat)
         expect(await ids()).toEqual([recent])

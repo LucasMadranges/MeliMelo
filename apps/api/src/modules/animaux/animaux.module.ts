@@ -11,8 +11,10 @@ import { RendezVousController } from './rendez-vous.controller'
 import { RendezVousService } from './rendez-vous.service'
 import { SoinsController } from './soins.controller'
 import { SoinsService } from './soins.service'
+import { StorageModule } from '../storage/storage.module'
 
 @Module({
+    imports: [StorageModule],
     controllers: [
         ChatsController,
         PeseesController,

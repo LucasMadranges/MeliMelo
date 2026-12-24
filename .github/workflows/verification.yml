@@ -54,7 +54,23 @@ jobs:
                     --health-interval 2s
                     --health-timeout 3s
                     --health-retries 15
+            rustfs:
+                image: rustfs/rustfs:1.1.0
+                env:
+                    RUSTFS_VOLUMES: /data
+                    RUSTFS_ACCESS_KEY: tests
+                    RUSTFS_SECRET_KEY: uniquement-pour-les-tests
+                ports:
+                    - 9000:9000
+                options: >-
+                    --health-cmd "curl -fsS http://127.0.0.1:9000/health"
+                    --health-interval 2s
+                    --health-timeout 3s
+                    --health-retries 15
         env:
+            S3_ENDPOINT: http://127.0.0.1:9000
+            S3_ACCESS_KEY: tests
+            S3_SECRET_KEY: uniquement-pour-les-tests
             TEST_DATABASE_URL: postgres://postgres:tests@127.0.0.1:5432/melimelo_test
             BETTER_AUTH_SECRET: uniquement-pour-les-tests-de-la-ci
         steps:

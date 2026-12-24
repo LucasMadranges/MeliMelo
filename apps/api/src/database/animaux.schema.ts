@@ -2,7 +2,6 @@ import { sql } from 'drizzle-orm'
 import {
     boolean,
     check,
-    customType,
     date,
     index,
     integer,
@@ -11,6 +10,7 @@ import {
     text,
     timestamp,
     unique,
+    uuid,
 } from 'drizzle-orm/pg-core'
 
 const id = () => integer('id').primaryKey().generatedAlwaysAsIdentity()
@@ -22,8 +22,6 @@ const chatId = () =>
 
 const photoId = () =>
     integer('photo_id').references(() => photos.id, { onDelete: 'set null' })
-
-const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' })
 
 export const chatSex = pgEnum('chat_sex', ['femelle', 'male'])
 
@@ -42,10 +40,10 @@ export const produitKind = pgEnum('produit_kind', [
 
 export const produitStatus = pgEnum('produit_status', ['actuel', 'a-eviter'])
 
-// Dans la base, pour être sauvegardées avec le reste
+// key : nom du fichier dans le stockage S3
 export const photos = pgTable('photos', {
     id: id(),
-    data: bytea('data').notNull(),
+    key: uuid('key').notNull().unique().defaultRandom(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 

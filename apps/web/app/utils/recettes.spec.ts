@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
     describePlat,
     filterPlats,
+    formatInput,
     formatQuantity,
     formatWeekDay,
+    getItemError,
     getPlanningDays,
     getTotalTime,
     parseQuantity,
@@ -54,6 +56,24 @@ describe('parseQuantity', () => {
         ['1/0', 0],
     ])('%j', (value, expected) => {
         expect(parseQuantity(value)).toBe(expected)
+    })
+})
+
+describe('formulaire', () => {
+    it('remet la quantité comme on l’écrit', () => {
+        expect(formatInput(1.5)).toBe('1,5')
+        expect(formatInput(null)).toBe('')
+        expect(formatInput()).toBe('')
+    })
+
+    it.each([
+        ['', 1, 'Le nom est obligatoire'],
+        ['Lait', 0, "La quantité n'est pas valide"],
+        ['Lait', 100_001, "La quantité n'est pas valide"],
+        ['Lait', null, ''],
+        ['Lait', 100_000, ''],
+    ])('%j, %j', (name, quantity, expected) => {
+        expect(getItemError(name, quantity)).toBe(expected)
     })
 })
 

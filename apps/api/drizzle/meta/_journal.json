@@ -50,6 +50,13 @@
             "when": 1798284681708,
             "tag": "0006_photo_profil",
             "breakpoints": true
+        },
+        {
+            "idx": 7,
+            "version": "7",
+            "when": 1798288383912,
+            "tag": "0007_fitness",
+            "breakpoints": true
         }
     ]
 }

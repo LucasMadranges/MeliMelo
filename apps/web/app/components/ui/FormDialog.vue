@@ -9,7 +9,7 @@
 
             <div class="actions">
                 <UiButton type="submit" :disabled="form.loading">
-                    {{ form.id === null ? 'Ajouter' : 'Enregistrer' }}
+                    {{ form.id === null ? addLabel : 'Enregistrer' }}
                 </UiButton>
 
                 <UiButton
@@ -20,6 +20,8 @@
                 >
                     {{ confirming ? 'Confirmer la suppression' : 'Supprimer' }}
                 </UiButton>
+
+                <slot name="actions" />
             </div>
         </form>
     </UiDialog>
@@ -28,10 +30,14 @@
 <script setup lang="ts">
 import type { ItemForm } from '~/composables/useItemForm'
 
-const props = defineProps<{
-    title: string
-    form: ItemForm
-}>()
+const props = withDefaults(
+    defineProps<{
+        title: string
+        form: ItemForm
+        addLabel?: string
+    }>(),
+    { addLabel: 'Ajouter' }
+)
 
 const emit = defineEmits<{
     submit: []

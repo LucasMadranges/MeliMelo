@@ -8,7 +8,9 @@ import {
     IsString,
     Matches,
     MaxLength,
+    ValidateBy,
 } from 'class-validator'
+import { getToday } from './modules/budget/period'
 
 const trim = ({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value
@@ -29,6 +31,21 @@ export const IsDate = () => {
         IsISO8601({ strict: true }, { message })
     )
 }
+
+export const IsPastDate = () =>
+    applyDecorators(
+        IsDate(),
+        ValidateBy(
+            {
+                name: 'isPastDate',
+                validator: {
+                    validate: (value) =>
+                        typeof value === 'string' && value <= getToday(),
+                },
+            },
+            { message: 'La date ne peut pas être dans le futur' }
+        )
+    )
 
 export const IsPhotoId = () =>
     applyDecorators(

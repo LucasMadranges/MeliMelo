@@ -42,6 +42,10 @@ export default defineNuxtConfig({
         },
         '/animaux/**': { appLayout: 'animaux' },
         '/budgets/**': { appLayout: 'budgets' },
+        '/fitness/**': { appLayout: 'fitness' },
+        // Plein écran pendant l'effort
+        '/fitness/seance/**': { appLayout: false },
+        '/fitness/sortie/**': { appLayout: false },
         '/administration/**': { appLayout: 'administration' },
     },
 })

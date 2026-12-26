@@ -7,25 +7,14 @@ import {
     Matches,
     Max,
     Min,
-    ValidateBy,
 } from 'class-validator'
-import { IsDate, IsName, IsOptionalText, IsPhotoId } from '../../validation'
-import { getToday } from '../budget/period'
-
-const IsPastDate = () =>
-    applyDecorators(
-        IsDate(),
-        ValidateBy(
-            {
-                name: 'isPastDate',
-                validator: {
-                    validate: (value) =>
-                        typeof value === 'string' && value <= getToday(),
-                },
-            },
-            { message: 'La date ne peut pas être dans le futur' }
-        )
-    )
+import {
+    IsDate,
+    IsName,
+    IsOptionalText,
+    IsPastDate,
+    IsPhotoId,
+} from '../../validation'
 
 // Poids en grammes
 const IsWeight = () => {

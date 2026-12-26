@@ -10,6 +10,7 @@ import { BudgetModule } from './modules/budget/budget.module'
 import { ComptesModule } from './modules/comptes/comptes.module'
 import { FitnessModule } from './modules/fitness/fitness.module'
 import { MeModule } from './modules/me/me.module'
+import { RecettesModule } from './modules/recettes/recettes.module'
 import { WeatherModule } from './modules/weather/weather.module'
 
 @Module({
@@ -20,6 +21,7 @@ import { WeatherModule } from './modules/weather/weather.module'
         ComptesModule,
         FitnessModule,
         MeModule,
+        RecettesModule,
         WeatherModule,
     ],
     controllers: [AppController],

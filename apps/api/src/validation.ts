@@ -7,7 +7,9 @@ import {
     IsOptional,
     IsString,
     Matches,
+    Max,
     MaxLength,
+    Min,
     ValidateBy,
 } from 'class-validator'
 import { getToday } from './modules/budget/period'
@@ -21,6 +23,13 @@ export const IsName = () =>
         IsString({ message: 'Le nom est obligatoire' }),
         IsNotEmpty({ message: 'Le nom est obligatoire' }),
         MaxLength(60, { message: 'Le nom est trop long' })
+    )
+
+export const IsBetween = (min: number, max: number, message: string) =>
+    applyDecorators(
+        IsInt({ message }),
+        Min(min, { message }),
+        Max(max, { message })
     )
 
 export const IsDate = () => {

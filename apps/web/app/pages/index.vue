@@ -1,18 +1,27 @@
 <template>
     <main>
         <header>
+            <div class="top">
+                <img
+                    src="/logos/logo-meli-melo-horizontal.svg"
+                    alt="Méli Mélo"
+                    height="32"
+                />
+
+                <NuxtLink v-if="me" to="/compte" aria-label="Mon compte">
+                    <UiAvatar :person="me" :size="36" class="avatar" />
+                </NuxtLink>
+            </div>
+
             <div>
                 <h1>Bonjour {{ me?.firstName }}</h1>
                 <p>{{ formatDate(getToday()) }}</p>
             </div>
-
-            <AccueilProfile />
         </header>
 
         <div class="content">
             <AccueilWeather />
             <NavigationContainer />
-            <AccueilSignOut />
         </div>
     </main>
 </template>
@@ -25,8 +34,7 @@ const me = useMe()
 main {
     header {
         display: flex;
-        align-items: center;
-        justify-content: space-between;
+        flex-direction: column;
         gap: 12px;
 
         background-color: var(--color-primary);
@@ -34,8 +42,27 @@ main {
         border-bottom-right-radius: var(--radius-panel);
         padding: calc(24px + env(safe-area-inset-top)) var(--page-margin) 24px;
 
-        div {
-            min-width: 0;
+        .top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            img {
+                display: block;
+            }
+
+            /* Zone de 44 px autour de l'avatar, alignée sur la marge */
+            a {
+                margin: -4px;
+                border-radius: var(--radius-round);
+                padding: 4px;
+                color: var(--color-black);
+                text-decoration: none;
+            }
+
+            .avatar {
+                box-shadow: 0 0 0 2px white;
+            }
         }
 
         h1 {

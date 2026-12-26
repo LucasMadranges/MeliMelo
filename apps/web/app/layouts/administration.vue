@@ -1,6 +1,6 @@
 <template>
     <main>
-        <UiHeader title="Comptes" class="header">
+        <UiHeader title="Utilisateurs" class="header">
             <template #left>
                 <UiLink href="/" aria-label="Accueil">
                     <House :size="20" />

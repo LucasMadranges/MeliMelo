@@ -1,6 +1,6 @@
 <template>
     <fieldset>
-        <legend>Photo (facultatif)</legend>
+        <legend>{{ label }}</legend>
 
         <div class="photo-field" :class="{ round }">
             <span class="preview">
@@ -33,7 +33,7 @@
                         <input
                             type="file"
                             accept="image/*"
-                            capture="environment"
+                            :capture="selfie ? 'user' : 'environment'"
                             :disabled="loading"
                             @change="choose"
                         />
@@ -52,25 +52,48 @@
             </div>
         </div>
 
-        <p v-if="loading" role="status">Envoi de la photo...</p>
+        <p v-if="loading" role="status">Chargement de la photo...</p>
         <p v-if="errorMessage" class="error" role="alert">
             {{ errorMessage }}
         </p>
+
+        <UiPhotoCrop
+            v-model:open="isCropping"
+            :image="image"
+            @validate="sendCrop"
+        />
     </fieldset>
 </template>
 
 <script setup lang="ts">
 import { Camera, Image as ImageIcon, X } from '@lucide/vue'
 
-defineProps<{
-    round?: boolean
-}>()
+const props = withDefaults(
+    defineProps<{
+        label?: string
+        // Ronde, donc recadrée avant l'envoi
+        round?: boolean
+        // Ouvre la caméra avant du téléphone
+        selfie?: boolean
+    }>(),
+    { label: 'Photo (facultatif)' }
+)
 
 const photoId = defineModel<number | null>({ required: true })
 // Partagé avec le formulaire, pour ne pas enregistrer avant la fin de l'envoi
 const loading = defineModel<boolean>('loading', { required: true })
-const api = useApi('/api/animaux')
+const api = useApi('/api')
 const { errorMessage, send } = useRequest()
+
+const image = shallowRef<HTMLImageElement | null>(null)
+const isCropping = ref(false)
+
+const releaseImage = () => {
+    if (image.value) closePhoto(image.value)
+    image.value = null
+}
+
+onBeforeUnmount(releaseImage)
 
 const choose = async (event: Event) => {
     const input = event.target as HTMLInputElement
@@ -80,23 +103,38 @@ const choose = async (event: Event) => {
 
     if (!file) return
 
-    loading.value = true
-    await send(async () => {
-        const body = new FormData()
-        body.append('photo', await readPhoto(file), 'photo.jpg')
-        const created = await api<{ id: number }>('photos', {
-            method: 'POST',
-            body,
+    await run(async () => {
+        const loaded = await loadPhoto(file).catch(() => {
+            throw { data: { message: 'Cette photo ne peut pas être lue' } }
         })
-        photoId.value = created.id
+        releaseImage()
+        image.value = loaded
+
+        if (props.round) isCropping.value = true
+        else await upload(await shrinkPhoto(loaded))
     })
+}
+
+const sendCrop = async (crop: Crop) => {
+    isCropping.value = false
+    await run(async () => upload(await cropPhoto(image.value!, crop)))
+}
+
+const run = async (action: () => Promise<void>) => {
+    loading.value = true
+    await send(action)
     loading.value = false
 }
 
-const readPhoto = (file: File) =>
-    shrinkPhoto(file).catch(() => {
-        throw { data: { message: 'Cette photo ne peut pas être lue' } }
+const upload = async (photo: Blob) => {
+    const body = new FormData()
+    body.append('photo', photo, 'photo.jpg')
+    const created = await api<{ id: number }>('photos', {
+        method: 'POST',
+        body,
     })
+    photoId.value = created.id
+}
 </script>
 
 <style scoped>

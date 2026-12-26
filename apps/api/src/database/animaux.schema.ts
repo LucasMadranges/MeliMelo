@@ -8,10 +8,9 @@ import {
     pgEnum,
     pgTable,
     text,
-    timestamp,
     unique,
-    uuid,
 } from 'drizzle-orm/pg-core'
+import { photoId } from './photos.schema'
 
 const id = () => integer('id').primaryKey().generatedAlwaysAsIdentity()
 
@@ -19,9 +18,6 @@ const chatId = () =>
     integer('chat_id')
         .notNull()
         .references(() => chats.id, { onDelete: 'cascade' })
-
-const photoId = () =>
-    integer('photo_id').references(() => photos.id, { onDelete: 'set null' })
 
 export const chatSex = pgEnum('chat_sex', ['femelle', 'male'])
 
@@ -39,13 +35,6 @@ export const produitKind = pgEnum('produit_kind', [
 ])
 
 export const produitStatus = pgEnum('produit_status', ['actuel', 'a-eviter'])
-
-// key : nom du fichier dans le stockage S3
-export const photos = pgTable('photos', {
-    id: id(),
-    key: uuid('key').notNull().unique().defaultRandom(),
-    createdAt: timestamp('created_at').defaultNow().notNull(),
-})
 
 // Partagés entre tous les comptes, contrairement au budget
 export const chats = pgTable(

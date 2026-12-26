@@ -6,6 +6,7 @@ export interface Compte {
     firstName: string
     lastName: string
     role: Role
+    photoId: number | null
     invitedAt: string | null
     expiresAt: string | null
 }

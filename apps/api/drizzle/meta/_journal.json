@@ -43,6 +43,13 @@
             "when": 1798133523852,
             "tag": "0005_photos_s3",
             "breakpoints": true
+        },
+        {
+            "idx": 6,
+            "version": "7",
+            "when": 1798284681708,
+            "tag": "0006_photo_profil",
+            "breakpoints": true
         }
     ]
 }

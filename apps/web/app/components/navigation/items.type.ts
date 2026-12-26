@@ -185,9 +185,9 @@ export const groups: LinkGroup[] = [
         adminOnly: true,
         links: [
             {
-                label: 'Compte',
+                label: 'Utilisateurs',
                 icon: UsersRound,
-                path: '/administration/comptes',
+                path: '/administration/utilisateurs',
             },
         ],
     },

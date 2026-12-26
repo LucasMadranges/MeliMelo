@@ -1,5 +1,6 @@
 import { relations } from 'drizzle-orm'
 import { pgTable, text, timestamp, boolean, index } from 'drizzle-orm/pg-core'
+import { photoId } from './photos.schema'
 
 export const user = pgTable('user', {
     id: text('id').primaryKey(),
@@ -19,6 +20,7 @@ export const user = pgTable('user', {
         .notNull(),
     // Rempli tant que le mot de passe temporaire n'a pas été remplacé
     invitedAt: timestamp('invited_at'),
+    photoId: photoId(),
 })
 
 export const session = pgTable(

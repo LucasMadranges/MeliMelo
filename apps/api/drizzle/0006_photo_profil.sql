@@ -1,0 +1,2 @@
+ALTER TABLE "user" ADD COLUMN "photo_id" integer;--> statement-breakpoint
+ALTER TABLE "user" ADD CONSTRAINT "user_photo_id_photos_id_fk" FOREIGN KEY ("photo_id") REFERENCES "public"."photos"("id") ON DELETE set null ON UPDATE no action;

@@ -9,7 +9,7 @@ import {
     Min,
     ValidateBy,
 } from 'class-validator'
-import { IsDate, IsName, IsOptionalText } from '../../validation'
+import { IsDate, IsName, IsOptionalText, IsPhotoId } from '../../validation'
 import { getToday } from '../budget/period'
 
 const IsPastDate = () =>
@@ -37,12 +37,6 @@ const IsWeight = () => {
         Max(50_000, { message })
     )
 }
-
-const IsPhotoId = () =>
-    applyDecorators(
-        IsOptional(),
-        IsInt({ message: "La photo n'est pas valide" })
-    )
 
 export class ChatDto {
     @IsName()

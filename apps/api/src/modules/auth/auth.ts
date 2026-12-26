@@ -39,6 +39,7 @@ export const auth = betterAuth({
             // input: false, sinon chacun pourrait se nommer administrateur
             role: { type: 'string', required: true, input: false },
             invitedAt: { type: 'date', required: false, input: false },
+            photoId: { type: 'number', required: false, input: false },
         },
     },
     // Better Auth désactive cette protection quand NODE_ENV vaut test

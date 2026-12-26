@@ -15,7 +15,7 @@ import { PhotosService } from './photos.service'
 
 const MAX_SIZE = 2 * 1024 * 1024
 
-@Controller('animaux/photos')
+@Controller('photos')
 export class PhotosController {
     constructor(private readonly photosService: PhotosService) {}
 

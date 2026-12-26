@@ -7,7 +7,7 @@
 
         <template v-for="{ value, label } in statusOptions" :key="value">
             <UiList v-if="getProduits(value).length" :title="label">
-                <AnimauxRow
+                <UiIconRow
                     v-for="produit in getProduits(value)"
                     :key="produit.id"
                     :icon="produitKinds[produit.kind].icon"

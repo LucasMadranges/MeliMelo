@@ -6,7 +6,7 @@
         </UiCard>
 
         <UiList v-if="upcoming.length" title="À venir">
-            <AnimauxRow
+            <UiIconRow
                 v-for="item in upcoming"
                 :key="item.key"
                 :icon="item.icon"

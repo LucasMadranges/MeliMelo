@@ -6,7 +6,7 @@
 
         <UiList v-if="upcoming.length" title="À venir">
             <div v-for="item in upcoming" :key="item.id">
-                <AnimauxRow
+                <UiIconRow
                     :icon="Stethoscope"
                     :name="item.reason"
                     :details="[
@@ -32,7 +32,7 @@
         </UiList>
 
         <UiList v-if="past.length" title="Passés">
-            <AnimauxRow
+            <UiIconRow
                 v-for="item in past"
                 :key="item.id"
                 :icon="Stethoscope"

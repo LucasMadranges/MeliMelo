@@ -13,6 +13,7 @@ import { account, session, user } from '../../database/schema'
 import { getInvitationExpiry } from '../auth/invitation'
 import { invitationMail } from '../mail/invitation'
 import { MailService } from '../mail/mail.service'
+import { PhotosService } from '../photos/photos.service'
 import type { InvitationDto } from './compte.dto'
 import type { Compte } from './compte.type'
 import { insertUser } from './insert-user'
@@ -26,6 +27,7 @@ const columns = {
     firstName: user.firstName,
     lastName: user.lastName,
     role: user.role,
+    photoId: user.photoId,
     invitedAt: user.invitedAt,
 }
 
@@ -45,7 +47,10 @@ const toCompte = (item: Omit<Compte, 'expiresAt'>): Compte => ({
 export class ComptesService {
     private readonly logger = new Logger(ComptesService.name)
 
-    constructor(private readonly mailService: MailService) {}
+    constructor(
+        private readonly mailService: MailService,
+        private readonly photosService: PhotosService
+    ) {}
 
     async list(): Promise<Compte[]> {
         const comptes = await db
@@ -114,6 +119,8 @@ export class ComptesService {
             .returning({ id: user.id })
 
         if (!deleted.length) throw new NotFoundException('Compte introuvable')
+
+        await this.photosService.removeUnused()
     }
 
     private async sendInvitation(

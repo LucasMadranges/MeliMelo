@@ -1,6 +1,7 @@
 import { applyDecorators } from '@nestjs/common'
 import { Transform } from 'class-transformer'
 import {
+    IsInt,
     IsISO8601,
     IsNotEmpty,
     IsOptional,
@@ -28,6 +29,12 @@ export const IsDate = () => {
         IsISO8601({ strict: true }, { message })
     )
 }
+
+export const IsPhotoId = () =>
+    applyDecorators(
+        IsOptional(),
+        IsInt({ message: "La photo n'est pas valide" })
+    )
 
 // Un texte vide est enregistré comme absent
 export const IsOptionalText = (maxLength = 60) =>

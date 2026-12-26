@@ -6,5 +6,6 @@ export interface Me {
     firstName: string
     lastName: string
     role: Role
+    photoId: number | null
     mustChangePassword: boolean
 }

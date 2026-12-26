@@ -4,7 +4,7 @@ import { db } from '../../database/database'
 import { conflictOn } from '../../database/errors'
 import { chats } from '../../database/schema'
 import type { ChatDto } from './animaux.dto'
-import { PhotosService } from './photos.service'
+import { PhotosService } from '../photos/photos.service'
 
 @Injectable()
 export class ChatsService {

@@ -100,6 +100,7 @@ describe('me', () => {
             firstName: 'Alice',
             lastName: 'Durand',
             role: 'member',
+            photoId: null,
             mustChangePassword: false,
         })
     })

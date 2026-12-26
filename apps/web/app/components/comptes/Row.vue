@@ -4,9 +4,7 @@
         :type="clickable ? 'button' : undefined"
         class="row"
     >
-        <span class="bubble" aria-hidden="true">
-            {{ compte.firstName.charAt(0).toUpperCase() }}
-        </span>
+        <UiAvatar :person="compte" :size="44" />
 
         <span class="text">
             <span class="name">
@@ -43,20 +41,6 @@ defineProps<{
     padding: 12px 0;
     width: 100%;
     text-align: left;
-
-    .bubble {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-
-        border-radius: var(--radius-round);
-        background-color: var(--color-amber-soft);
-        width: 44px;
-        height: 44px;
-        font-family: var(--font-montserrat);
-        font-weight: 600;
-    }
 
     .text {
         flex: 1;

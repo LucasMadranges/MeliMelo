@@ -5,7 +5,7 @@ import { conflictOn } from '../../database/errors'
 import { produits } from '../../database/schema'
 import type { ProduitDto } from './animaux.dto'
 import { ChatsService } from './chats.service'
-import { PhotosService } from './photos.service'
+import { PhotosService } from '../photos/photos.service'
 
 const columns = {
     id: produits.id,

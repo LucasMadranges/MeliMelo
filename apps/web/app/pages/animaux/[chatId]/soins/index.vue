@@ -7,7 +7,7 @@
 
         <template v-for="group in groups" :key="group.title">
             <UiList v-if="group.soins.length" :title="group.title">
-                <AnimauxRow
+                <UiIconRow
                     v-for="soin in group.soins"
                     :key="soin.id"
                     :icon="soinKinds[soin.kind].icon"

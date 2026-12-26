@@ -67,6 +67,7 @@ describe('animaux', () => {
     let app: TestApp
     let alice: Api
     let bob: Api
+    let photosApi: Api
     let cookie: string[]
     let chat: string
 
@@ -79,7 +80,7 @@ describe('animaux', () => {
 
     const upload = (data: Buffer) =>
         request(app.getHttpServer())
-            .post('/api/animaux/photos')
+            .post('/api/photos')
             .set('Cookie', cookie)
             .attach('photo', data, 'photo.jpg')
 
@@ -111,6 +112,7 @@ describe('animaux', () => {
         await createTestUser('Bob')
         alice = await signInAs(app, 'Alice', 'animaux')
         bob = await signInAs(app, 'Bob', 'animaux')
+        photosApi = await signInAs(app, 'Alice', 'photos')
         const signIn = await request(app.getHttpServer())
             .post('/api/auth/sign-in/email')
             .set('Origin', 'http://localhost:3000')
@@ -126,9 +128,13 @@ describe('animaux', () => {
     })
 
     it('demande une connexion', async () => {
-        for (const path of ['chats', `${chat}/pesees`, 'photos/1']) {
+        for (const path of [
+            'animaux/chats',
+            `animaux/${chat}/pesees`,
+            'photos/1',
+        ]) {
             const response = await request(app.getHttpServer()).get(
-                `/api/animaux/${path}`
+                `/api/${path}`
             )
             expect(response.status).toBe(401)
         }
@@ -258,18 +264,18 @@ describe('animaux', () => {
     it('enregistre et renvoie une photo', async () => {
         const id = await addPhoto()
         const response = await request(app.getHttpServer())
-            .get(`/api/animaux/photos/${id}`)
+            .get(`/api/photos/${id}`)
             .set('Cookie', cookie)
 
         expect(response.headers['content-type']).toBe('image/jpeg')
         expect(response.headers['cache-control']).toContain('private')
         expect(response.body).toEqual(jpeg)
-        expect((await alice('get', 'photos/999999')).status).toBe(404)
+        expect((await photosApi('get', '999999')).status).toBe(404)
     })
 
     it("refuse un fichier qui n'est pas une photo, ou trop lourd", async () => {
         expect((await upload(Buffer.from('<svg></svg>'))).status).toBe(400)
-        expect((await alice('post', 'photos', {})).status).toBe(400)
+        expect((await photosApi('post', '', {})).status).toBe(400)
         expect(
             (await upload(Buffer.concat([jpeg, Buffer.alloc(2_100_000)])))
                 .status
@@ -284,7 +290,7 @@ describe('animaux', () => {
         const [{ key }] = await db.select().from(photos)
         await app.get(StorageService).remove(key)
 
-        expect((await alice('get', `photos/${id}`)).status).toBe(404)
+        expect((await photosApi('get', String(id))).status).toBe(404)
     })
 
     it("n'enregistre rien si le stockage ne répond pas", async () => {

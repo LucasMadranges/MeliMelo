@@ -1,5 +1,5 @@
 <template>
-    <FitnessPage :error="error">
+    <UiPage :error="error">
         <p v-if="!activites.length && !error">
             Tes activités apparaîtront ici.
         </p>
@@ -24,7 +24,7 @@
             :form="form"
             :weight="settings.weight"
         />
-    </FitnessPage>
+    </UiPage>
 </template>
 
 <script setup lang="ts">

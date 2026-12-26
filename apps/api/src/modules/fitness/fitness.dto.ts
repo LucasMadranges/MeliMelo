@@ -1,4 +1,3 @@
-import { applyDecorators } from '@nestjs/common'
 import { Type } from 'class-transformer'
 import {
     ArrayMaxSize,
@@ -7,18 +6,9 @@ import {
     IsInt,
     IsOptional,
     IsString,
-    Max,
-    Min,
     ValidateNested,
 } from 'class-validator'
-import { IsName, IsPastDate } from '../../validation'
-
-const IsBetween = (min: number, max: number, message: string) =>
-    applyDecorators(
-        IsInt({ message }),
-        Min(min, { message }),
-        Max(max, { message })
-    )
+import { IsBetween, IsName, IsPastDate } from '../../validation'
 
 export class ParametresFitnessDto {
     // En grammes

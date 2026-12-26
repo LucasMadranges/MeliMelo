@@ -46,6 +46,9 @@ export default defineNuxtConfig({
         // Plein écran pendant l'effort
         '/fitness/seance/**': { appLayout: false },
         '/fitness/sortie/**': { appLayout: false },
+        '/recettes/**': { appLayout: 'recettes' },
+        // Plein écran pendant la cuisine
+        '/recettes/cuisiner/**': { appLayout: false },
         '/administration/**': { appLayout: 'administration' },
     },
 })

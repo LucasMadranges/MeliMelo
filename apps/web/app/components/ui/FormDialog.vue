@@ -33,7 +33,7 @@ import type { ItemForm } from '~/composables/useItemForm'
 const props = withDefaults(
     defineProps<{
         title: string
-        form: ItemForm
+        form: Omit<ItemForm, 'open' | 'save'>
         addLabel?: string
     }>(),
     { addLabel: 'Ajouter' }

@@ -3,6 +3,7 @@ import {
     estimateCalories,
     formatClock,
     formatDuration,
+    formatWeek,
     getProgrammeSummary,
     getWeek,
     getWeekSummary,
@@ -153,5 +154,16 @@ describe('formats', () => {
         ['0', 0],
     ])('distance « %s »', (value, expected) => {
         expect(parseDistance(value)).toBe(expected)
+    })
+})
+
+describe('formatWeek', () => {
+    it.each([
+        ['2027-01-11', 'Cette semaine'],
+        ['2027-01-04', 'La semaine dernière'],
+        ['2027-01-18', 'La semaine prochaine'],
+        ['2027-01-25', 'Du 25 au 31 janvier'],
+    ])('%s', (start, expected) => {
+        expect(formatWeek(start, '2027-01-13')).toBe(expected)
     })
 })

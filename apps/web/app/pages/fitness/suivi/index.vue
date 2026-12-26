@@ -1,5 +1,5 @@
 <template>
-    <FitnessPage :error="error">
+    <UiPage :error="error">
         <template #top>
             <UiPeriodPicker
                 :title="formatWeek(week, today)"
@@ -65,7 +65,7 @@
             :form="form"
             :weight="settings.weight"
         />
-    </FitnessPage>
+    </UiPage>
 </template>
 
 <script setup lang="ts">

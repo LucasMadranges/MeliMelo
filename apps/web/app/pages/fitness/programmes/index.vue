@@ -1,5 +1,5 @@
 <template>
-    <FitnessPage :error="error">
+    <UiPage :error="error">
         <p v-if="!programmes.length && !error">
             Crée un programme pour enchaîner tes exercices, avec le repos entre
             chacun.
@@ -59,7 +59,7 @@
         >
             <FitnessProgrammeFields v-model="fields" />
         </UiFormDialog>
-    </FitnessPage>
+    </UiPage>
 </template>
 
 <script setup lang="ts">

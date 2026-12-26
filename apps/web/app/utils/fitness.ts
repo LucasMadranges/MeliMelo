@@ -144,6 +144,7 @@ export function formatWeek(start: string, today: string): string {
 
     if (start === current) return 'Cette semaine'
     if (start === addDays(current, -7)) return 'La semaine dernière'
+    if (start === addDays(current, 7)) return 'La semaine prochaine'
 
     return formatPeriod(start, addDays(start, 6))
 }

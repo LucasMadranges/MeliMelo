@@ -1,5 +1,5 @@
 <template>
-    <FitnessPage :error="error">
+    <UiPage :error="error">
         <form v-if="!error" @submit.prevent="save">
             <UiField label="Mon poids (kg)">
                 <input
@@ -29,7 +29,7 @@
 
             <UiButton type="submit" :disabled="loading">Enregistrer</UiButton>
         </form>
-    </FitnessPage>
+    </UiPage>
 </template>
 
 <script setup lang="ts">

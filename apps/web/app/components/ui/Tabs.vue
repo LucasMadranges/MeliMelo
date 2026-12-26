@@ -1,5 +1,5 @@
 <template>
-    <nav ref="navigation" :aria-label="label">
+    <nav ref="navigation" :aria-label="label" :class="{ fill }">
         <NuxtLink v-for="link in links" :key="link.path" :to="link.path">
             {{ link.label }}
         </NuxtLink>
@@ -10,6 +10,8 @@
 defineProps<{
     label: string
     links: { label: string; path: string }[]
+    // Partage toute la largeur, quand il y a peu d'onglets
+    fill?: boolean
 }>()
 
 const route = useRoute()
@@ -35,9 +37,14 @@ nav {
     overflow-x: auto;
     scrollbar-width: none;
 
+    &.fill a {
+        flex: 1;
+    }
+
     a {
         display: flex;
         align-items: center;
+        justify-content: center;
         flex-shrink: 0;
 
         border-radius: var(--radius-round);

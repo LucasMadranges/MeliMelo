@@ -1,5 +1,5 @@
 <template>
-    <FitnessPage>
+    <UiPage>
         <template v-if="programme">
             <UiCard>
                 <strong class="duration">
@@ -21,12 +21,20 @@
                     Ajoute les exercices dans l'ordre où tu veux les faire.
                 </p>
 
-                <FitnessSortableList
+                <UiSortableList
                     v-else
+                    v-slot="{ item, index }"
                     :items="items"
+                    :get-label="({ name }) => name"
                     @move="move"
-                    @select="openItem"
-                />
+                >
+                    <FitnessExerciceRow
+                        :name="item.name"
+                        :details="describeQuantity(item)"
+                        :drawing="item.drawing"
+                        @click="openItem(index)"
+                    />
+                </UiSortableList>
 
                 <span v-if="moveError" class="error" role="alert">
                     {{ moveError }}
@@ -117,13 +125,17 @@
                 />
             </UiField>
         </UiFormDialog>
-    </FitnessPage>
+    </UiPage>
 </template>
 
 <script setup lang="ts">
 import { Play } from '@lucide/vue'
 import type { ItemForm } from '~/composables/useItemForm'
-import { formatDuration, getProgrammeSummary } from '~/utils/fitness'
+import {
+    describeQuantity,
+    formatDuration,
+    getProgrammeSummary,
+} from '~/utils/fitness'
 import type { Exercice, ProgrammeExercice, Unit } from '~/utils/fitness.type'
 
 type Item = Pick<ProgrammeExercice, 'exerciceId' | 'unit' | 'quantity'>

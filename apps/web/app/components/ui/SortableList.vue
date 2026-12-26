@@ -6,16 +6,11 @@
             :class="{ dragged: index === from, moving: from !== null }"
             :style="getStyle(index)"
         >
-            <FitnessExerciceRow
-                :name="item.name"
-                :details="describeQuantity(item)"
-                :drawing="item.drawing"
-                @click="emit('select', index)"
-            />
+            <slot :item="item" :index="index" />
             <button
                 type="button"
                 class="handle"
-                :aria-label="`Déplacer ${item.name}, avec les flèches haut et bas`"
+                :aria-label="`Déplacer ${getLabel(item)}, avec les flèches haut et bas`"
                 @pointerdown="start($event, index)"
                 @pointermove="drag"
                 @pointerup="end"
@@ -29,18 +24,16 @@
     </ol>
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts" generic="T">
 import { GripVertical } from '@lucide/vue'
-import { describeQuantity } from '~/utils/fitness'
-import type { ProgrammeExercice } from '~/utils/fitness.type'
 
 const props = defineProps<{
-    items: ProgrammeExercice[]
+    items: T[]
+    getLabel: (item: T) => string
 }>()
 
 const emit = defineEmits<{
     move: [from: number, to: number]
-    select: [index: number]
 }>()
 
 const list = useTemplateRef('list')
@@ -50,7 +43,7 @@ let startY = 0
 let centers: number[] = []
 let height = 0
 
-// Place où tomberait l'exercice si on le lâchait maintenant
+// Place où tomberait l'élément si on le lâchait maintenant
 const to = computed(() => {
     if (from.value === null) return 0
 

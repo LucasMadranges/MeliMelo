@@ -1,5 +1,5 @@
 <template>
-    <FitnessPage :error="error">
+    <UiPage :error="error">
         <UiList v-if="custom.length" title="Mes exercices">
             <FitnessExerciceRow
                 v-for="exercice in custom"
@@ -84,7 +84,7 @@
                 </div>
             </fieldset>
         </UiFormDialog>
-    </FitnessPage>
+    </UiPage>
 </template>
 
 <script setup lang="ts">

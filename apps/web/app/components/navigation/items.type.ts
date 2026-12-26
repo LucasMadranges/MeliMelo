@@ -17,7 +17,6 @@ import {
     Pin,
     Plane,
     PlantPot,
-    Receipt,
     Refrigerator,
     ShoppingBasket,
     Trash,
@@ -87,13 +86,8 @@ export const groups: LinkGroup[] = [
             },
             {
                 label: 'Recettes',
-                icon: Receipt,
-                path: '/recettes',
-            },
-            {
-                label: 'Menu',
                 icon: UtensilsCrossed,
-                path: '/menu',
+                path: '/recettes/plats',
             },
         ],
     },

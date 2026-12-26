@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
-import { asc, eq, inArray, sql } from 'drizzle-orm'
+import { asc, eq } from 'drizzle-orm'
 import { db } from '../../database/database'
 import { conflictOn } from '../../database/errors'
 import {
@@ -8,10 +8,12 @@ import {
     platIngredients,
     plats,
 } from '../../database/schema'
+import {
+    IngredientsService,
+    type Transaction,
+} from '../ingredients/ingredients.service'
 import { PhotosService } from '../photos/photos.service'
 import type { IngredientDto, PlatDto } from './recettes.dto'
-
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
 
 const columns = {
     id: plats.id,
@@ -26,7 +28,10 @@ const columns = {
 
 @Injectable()
 export class PlatsService {
-    constructor(private readonly photosService: PhotosService) {}
+    constructor(
+        private readonly ingredientsService: IngredientsService,
+        private readonly photosService: PhotosService
+    ) {}
 
     async list() {
         const [list, allIngredients, allEtapes] = await Promise.all([
@@ -62,10 +67,7 @@ export class PlatsService {
     }
 
     async listIngredients(): Promise<string[]> {
-        const list = await db
-            .select({ name: ingredients.name })
-            .from(ingredients)
-            .orderBy(asc(sql`lower(${ingredients.name})`))
+        const list = await this.ingredientsService.list()
 
         return list.map(({ name }) => name)
     }
@@ -144,7 +146,7 @@ export class PlatsService {
         etapes: string[]
     ): Promise<void> {
         if (items.length) {
-            const ids = await this.getIngredientIds(
+            const ids = await this.ingredientsService.getIds(
                 transaction,
                 items.map(({ name }) => name)
             )
@@ -169,29 +171,8 @@ export class PlatsService {
         }
     }
 
-    // « tomates » et « Tomates » sont le même ingrédient
-    private async getIngredientIds(transaction: Transaction, names: string[]) {
-        const keys = [...new Set(names.map((name) => name.toLowerCase()))]
-
-        await transaction
-            .insert(ingredients)
-            .values(names.map((name) => ({ name })))
-            .onConflictDoNothing()
-
-        const found = await transaction
-            .select({ id: ingredients.id, name: ingredients.name })
-            .from(ingredients)
-            .where(inArray(sql`lower(${ingredients.name})`, keys))
-
-        return new Map(found.map(({ id, name }) => [name.toLowerCase(), id]))
-    }
-
     private async removeUnused(): Promise<void> {
-        await db
-            .delete(ingredients)
-            .where(
-                sql`not exists (select from ${platIngredients} where ${platIngredients.ingredientId} = ${ingredients.id})`
-            )
+        await this.ingredientsService.removeUnused()
         await this.photosService.removeUnused()
     }
 }

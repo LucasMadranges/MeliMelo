@@ -8,6 +8,7 @@ import { auth } from './modules/auth/auth'
 import { InvitationGuard } from './modules/auth/invitation.guard'
 import { BudgetModule } from './modules/budget/budget.module'
 import { ComptesModule } from './modules/comptes/comptes.module'
+import { CoursesModule } from './modules/courses/courses.module'
 import { FitnessModule } from './modules/fitness/fitness.module'
 import { MeModule } from './modules/me/me.module'
 import { RecettesModule } from './modules/recettes/recettes.module'
@@ -19,6 +20,7 @@ import { WeatherModule } from './modules/weather/weather.module'
         AnimauxModule,
         BudgetModule,
         ComptesModule,
+        CoursesModule,
         FitnessModule,
         MeModule,
         RecettesModule,

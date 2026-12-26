@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
-import { asc, between, eq } from 'drizzle-orm'
+import { asc, between, eq, sql } from 'drizzle-orm'
 import { db } from '../../database/database'
 import { conflictOn } from '../../database/errors'
 import { repas } from '../../database/schema'
@@ -32,7 +32,12 @@ export class RepasService {
             .values(item)
             .onConflictDoUpdate({
                 target: [repas.date, repas.moment],
-                set: { platId: item.platId, servings: item.servings },
+                set: {
+                    platId: item.platId,
+                    servings: item.servings,
+                    // Un autre plat demande d'autres courses
+                    added: sql`${repas.added} and ${repas.platId} = ${item.platId}`,
+                },
             })
             .returning(columns)
             .catch(conflictOn('foreignKey', 'Plat introuvable'))

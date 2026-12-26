@@ -39,6 +39,19 @@ export const ingredientUnit = pgEnum('ingredient_unit', [
     'pincee',
 ])
 
+export const rayon = pgEnum('rayon', [
+    'fruits-legumes',
+    'frais',
+    'viandes-poissons',
+    'epicerie',
+    'boulangerie',
+    'surgeles',
+    'boissons',
+    'maison',
+    'animaux',
+    'autre',
+])
+
 export const repasMoment = pgEnum('repas_moment', ['midi', 'soir'])
 
 // Partagés entre tous les comptes, comme les chats
@@ -57,12 +70,14 @@ export const plats = pgTable(
     (table) => [check('plats_servings', sql`${table.servings} > 0`)]
 )
 
-// Liste commune, que Frigo et Courses pourront réutiliser
+// Liste commune aux recettes et aux courses, que Frigo pourra réutiliser
 export const ingredients = pgTable(
     'ingredients',
     {
         id: id(),
         name: text('name').notNull(),
+        // Vide tant que personne ne l'a choisi
+        rayon: rayon('rayon'),
     },
     (table) => [uniqueIndex('ingredients_name').on(sql`lower(${table.name})`)]
 )
@@ -110,6 +125,8 @@ export const repas = pgTable(
         moment: repasMoment('moment').notNull(),
         platId: platId(),
         servings: integer('servings').notNull(),
+        // Ingrédients déjà mis dans la liste de courses
+        added: boolean('added').notNull().default(false),
     },
     (table) => [
         unique('repas_date_moment').on(table.date, table.moment),

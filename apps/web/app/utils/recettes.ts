@@ -69,6 +69,17 @@ export function parseQuantity(value: string): number | null {
         : 0
 }
 
+export const formatInput = (quantity?: number | null) =>
+    quantity?.toString().replace('.', ',') ?? ''
+
+export function getItemError(name: string, quantity: number | null): string {
+    if (!name) return 'Le nom est obligatoire'
+
+    return quantity === 0 || Number(quantity) > 100_000
+        ? "La quantité n'est pas valide"
+        : ''
+}
+
 export function scaleQuantity(
     quantity: number | null,
     from: number,

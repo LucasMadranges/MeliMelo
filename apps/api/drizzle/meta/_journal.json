@@ -85,6 +85,13 @@
             "when": 1798837271193,
             "tag": "0011_anniversaires",
             "breakpoints": true
+        },
+        {
+            "idx": 12,
+            "version": "7",
+            "when": 1798839845235,
+            "tag": "0012_fidelite",
+            "breakpoints": true
         }
     ]
 }

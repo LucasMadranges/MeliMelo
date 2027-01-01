@@ -21,6 +21,7 @@
 
         <div class="content">
             <AccueilWeather />
+            <AccueilAnniversaires />
             <NavigationContainer />
         </div>
     </main>

@@ -2,7 +2,9 @@
 export const useItemForm = (
     path: string,
     onSaved: () => Promise<unknown>,
-    baseURL?: string
+    baseURL?: string,
+    // Quand l'ajout n'a pas la même adresse que la modification
+    createPath = path
 ) => {
     const api = useApi(baseURL)
     const isOpen = ref(false)
@@ -27,7 +29,7 @@ export const useItemForm = (
     const save = (body: object) =>
         send(() =>
             id.value === null
-                ? api(path, { method: 'POST', body })
+                ? api(createPath, { method: 'POST', body })
                 : api(`${path}/${id.value}`, { method: 'PUT', body })
         )
 

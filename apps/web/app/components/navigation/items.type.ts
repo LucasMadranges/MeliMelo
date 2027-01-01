@@ -8,7 +8,6 @@ import {
     CreditCard,
     Dumbbell,
     File,
-    Gift,
     HeartPlus,
     Landmark,
     ListChecks,
@@ -120,11 +119,6 @@ export const groups: LinkGroup[] = [
                 label: 'Anniversaires',
                 icon: Cake,
                 path: '/anniversaires',
-            },
-            {
-                label: 'Cadeaux',
-                icon: Gift,
-                path: '/cadeaux',
             },
             {
                 label: 'Voyage',

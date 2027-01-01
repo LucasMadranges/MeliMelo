@@ -10,6 +10,7 @@ import { InvitationGuard } from './modules/auth/invitation.guard'
 import { BudgetModule } from './modules/budget/budget.module'
 import { ComptesModule } from './modules/comptes/comptes.module'
 import { CoursesModule } from './modules/courses/courses.module'
+import { FideliteModule } from './modules/fidelite/fidelite.module'
 import { FitnessModule } from './modules/fitness/fitness.module'
 import { FrigoModule } from './modules/frigo/frigo.module'
 import { MeModule } from './modules/me/me.module'
@@ -24,6 +25,7 @@ import { WeatherModule } from './modules/weather/weather.module'
         BudgetModule,
         ComptesModule,
         CoursesModule,
+        FideliteModule,
         FitnessModule,
         FrigoModule,
         MeModule,

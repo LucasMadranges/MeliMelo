@@ -12,7 +12,9 @@
                     <p>{{ plat.name }}, c'est prêt.</p>
                 </div>
 
-                <UiButton @click="leave">Terminer</UiButton>
+                <UiButton :disabled="loading" @click="finish">
+                    Terminer
+                </UiButton>
             </template>
 
             <template v-else>
@@ -76,6 +78,12 @@
             >
                 <RecettesIngredients :ingredients="ingredients" />
             </UiDialog>
+
+            <RecettesUsageDialog
+                v-model:open="isUpdating"
+                :usage="usage"
+                @done="leave"
+            />
         </template>
     </main>
 </template>
@@ -83,6 +91,7 @@
 <script setup lang="ts">
 import { X } from '@lucide/vue'
 import { plural } from '~/utils/fitness'
+import type { Usage } from '~/utils/frigo.type'
 import { scaleQuantity } from '~/utils/recettes'
 
 definePageMeta({ layout: false })
@@ -117,6 +126,24 @@ const ingredients = computed(() =>
 
 const goTo = (index: number) => {
     cuisine.value = { ...cuisine.value!, index }
+}
+
+const api = useApi(frigoURL)
+const { loading, send } = useRequest()
+const usage = ref<Usage[]>([])
+const isUpdating = ref(false)
+
+// Propose de retirer de Frigo ce qui a été utilisé. Si Frigo ne répond pas, on
+// quitte simplement la recette
+const finish = async () => {
+    await send(async () => {
+        usage.value = await api<Usage[]>('utilise', {
+            query: { plat: plat.value!.id, personnes: servings.value },
+        })
+    })
+
+    if (usage.value.length) isUpdating.value = true
+    else leave()
 }
 
 const leave = () => {

@@ -74,35 +74,19 @@
         <CoursesArticleDialog ref="dialog" :form="form" :known="known" />
         <CoursesPlatsDialog v-model:open="isPlanning" @added="refreshAll" />
 
-        <UiDialog v-model:open="isFinishing" title="Terminer les courses ?">
-            <p>
-                {{
-                    describeEnd(
-                        groups.basket.length,
-                        articles.length - groups.basket.length
-                    )
-                }}
-            </p>
-
-            <span v-if="errorMessage" class="error" role="alert">
-                {{ errorMessage }}
-            </span>
-
-            <UiButton :disabled="loading" @click="emptyBasket">
-                Vider le panier
-            </UiButton>
-            <UiButton look="secondary" @click="isFinishing = false">
-                Continuer les courses
-            </UiButton>
-        </UiDialog>
+        <CoursesRangementDialog
+            v-model:open="isFinishing"
+            :basket="groups.basket"
+            :known="known"
+            :refresh="refreshAll"
+        />
     </main>
 </template>
 
 <script setup lang="ts">
 import { House, Plus, ShoppingBasket } from '@lucide/vue'
-import { describeEnd, groupArticles } from '~/utils/courses'
+import { groupArticles } from '~/utils/courses'
 
-const api = useApi(coursesURL)
 const { loaded, articles, error, refresh, check, checkError, isOffline } =
     useArticles()
 const [{ data: known, refresh: refreshKnown }] = await Promise.all([
@@ -117,17 +101,6 @@ const isFinishing = ref(false)
 
 const refreshAll = () => Promise.all([refresh(), refreshKnown()])
 const form = useItemForm('', refreshAll, coursesURL)
-
-const { errorMessage, loading, send } = useRequest()
-
-const emptyBasket = async () => {
-    const isEmptied = await send(async () => {
-        await api('panier', { method: 'DELETE' })
-        await refreshAll()
-    })
-
-    if (isEmptied) isFinishing.value = false
-}
 </script>
 
 <style scoped>
@@ -185,10 +158,5 @@ main {
     background-color: var(--color-error);
     padding: 16px;
     color: white;
-}
-
-.error {
-    color: var(--color-error);
-    font-size: var(--text-note);
 }
 </style>

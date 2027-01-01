@@ -16,17 +16,11 @@
                 label="Chercher un plat ou un ingrédient"
             />
 
-            <div class="filters" role="group" aria-label="Filtrer les plats">
-                <button
-                    v-for="{ value, label } in filters"
-                    :key="value"
-                    type="button"
-                    :aria-pressed="filter === value"
-                    @click="filter = value"
-                >
-                    {{ label }}
-                </button>
-            </div>
+            <UiFilters
+                v-model="filter"
+                label="Filtrer les plats"
+                :options="filters"
+            />
 
             <div v-if="found.length" class="plats">
                 <RecettesPlatCard
@@ -86,36 +80,6 @@ const found = computed(() =>
 
     .button {
         margin-top: 8px;
-    }
-}
-
-.filters {
-    display: flex;
-    gap: 8px;
-    margin: 0 -24px;
-    padding: 0 24px;
-    overflow-x: auto;
-    scrollbar-width: none;
-
-    button {
-        flex-shrink: 0;
-        border: none;
-        border-radius: var(--radius-round);
-        background-color: var(--color-card);
-        padding: 0 16px;
-        height: 44px;
-        font-size: var(--text-note);
-        font-weight: 500;
-        cursor: pointer;
-
-        &:focus-visible {
-            outline-offset: -2px;
-        }
-
-        &[aria-pressed='true'] {
-            background-color: var(--color-black);
-            color: white;
-        }
     }
 }
 

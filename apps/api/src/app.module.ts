@@ -4,6 +4,7 @@ import { AuthGuard, AuthModule } from '@thallesp/nestjs-better-auth'
 import { AppController } from './app.controller'
 import { AppService } from './app.service'
 import { AnimauxModule } from './modules/animaux/animaux.module'
+import { AnniversairesModule } from './modules/anniversaires/anniversaires.module'
 import { auth } from './modules/auth/auth'
 import { InvitationGuard } from './modules/auth/invitation.guard'
 import { BudgetModule } from './modules/budget/budget.module'
@@ -19,6 +20,7 @@ import { WeatherModule } from './modules/weather/weather.module'
     imports: [
         AuthModule.forRoot({ auth, disableGlobalAuthGuard: true }),
         AnimauxModule,
+        AnniversairesModule,
         BudgetModule,
         ComptesModule,
         CoursesModule,

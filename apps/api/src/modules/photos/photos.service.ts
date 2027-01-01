@@ -8,7 +8,14 @@ import {
 import { eq, sql } from 'drizzle-orm'
 import { randomUUID } from 'node:crypto'
 import { db } from '../../database/database'
-import { chats, photos, plats, produits, user } from '../../database/schema'
+import {
+    chats,
+    personnes,
+    photos,
+    plats,
+    produits,
+    user,
+} from '../../database/schema'
 import { StorageService } from '../storage/storage.service'
 
 const JPEG_START = Buffer.from([0xff, 0xd8, 0xff])
@@ -63,6 +70,7 @@ export class PhotosService {
             .where(
                 sql`${photos.createdAt} < now() - interval '1 hour'
                 and not exists (select from ${chats} where ${chats.photoId} = ${photos.id})
+                and not exists (select from ${personnes} where ${personnes.photoId} = ${photos.id})
                 and not exists (select from ${plats} where ${plats.photoId} = ${photos.id})
                 and not exists (select from ${produits} where ${produits.photoId} = ${photos.id})
                 and not exists (select from ${user} where ${user.photoId} = ${photos.id})`

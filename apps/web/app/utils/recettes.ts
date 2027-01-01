@@ -111,7 +111,7 @@ export const describePlat = ({ prepMinutes, cookMinutes, category }: Plat) =>
         .join(' · ')
 
 // « Crème » et « creme » se valent dans une recherche
-const simplify = (text: string) =>
+export const simplify = (text: string) =>
     text
         .trim()
         .toLowerCase()

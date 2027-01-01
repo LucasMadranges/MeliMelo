@@ -1,5 +1,5 @@
 <template>
-    <div class="filters" role="group" :aria-label="label">
+    <div class="filters" :class="{ fill }" role="group" :aria-label="label">
         <button
             v-for="option in options"
             :key="option.value"
@@ -16,6 +16,8 @@
 defineProps<{
     label: string
     options: { value: T; label: string }[]
+    // Partage toute la largeur, quand il y a peu de choix
+    fill?: boolean
 }>()
 
 const selected = defineModel<T>({ required: true })
@@ -29,6 +31,10 @@ const selected = defineModel<T>({ required: true })
     padding: 0 24px;
     overflow-x: auto;
     scrollbar-width: none;
+
+    &.fill button {
+        flex: 1;
+    }
 
     button {
         flex-shrink: 0;

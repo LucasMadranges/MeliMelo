@@ -15,6 +15,7 @@ import {
     ArticleDto,
     CocheDto,
     PlatsPrevusDto,
+    RangementDto,
     RepasChoisisDto,
 } from './courses.dto'
 import { PlatsPrevusService } from './plats-prevus.service'
@@ -50,6 +51,11 @@ export class CoursesController {
     @Post('plats')
     addPlats(@Body() choice: PlatsPrevusDto) {
         return this.platsPrevusService.add(choice)
+    }
+
+    @Post('rangement')
+    store(@Body() choice: RangementDto) {
+        return this.articlesService.store(choice)
     }
 
     @Post()

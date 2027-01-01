@@ -8,13 +8,18 @@ import {
     repas,
 } from '../../database/schema'
 import { getToday } from '../budget/period'
+import { StocksService } from '../frigo/stocks.service'
 import { mergeItems, scaleQuantity } from '../ingredients/quantity'
+import { getMissing } from '../ingredients/stock'
 import { ArticlesService } from './articles.service'
 import type { PlatsPrevusDto } from './courses.dto'
 
 @Injectable()
 export class PlatsPrevusService {
-    constructor(private readonly articlesService: ArticlesService) {}
+    constructor(
+        private readonly articlesService: ArticlesService,
+        private readonly stocksService: StocksService
+    ) {}
 
     // Repas prévus à partir d'aujourd'hui
     listRepas() {
@@ -34,6 +39,7 @@ export class PlatsPrevusService {
             .orderBy(asc(repas.date), asc(repas.moment))
     }
 
+    // S'il en manque une partie, seul le manque est à acheter
     async listIngredients(ids: number[]) {
         const items = await db
             .select({
@@ -57,13 +63,30 @@ export class PlatsPrevusService {
                 asc(platIngredients.position)
             )
 
-        return mergeItems(
+        const needed = mergeItems(
             items.map(({ name, quantity, unit, servings, platServings }) => ({
                 name,
                 quantity: scaleQuantity(quantity, platServings, servings),
                 unit,
             }))
         )
+        const stock = await this.stocksService.listFresh()
+
+        return needed.map((item) => {
+            const owned = stock.filter(
+                ({ name }) => name.toLowerCase() === item.name.toLowerCase()
+            )
+
+            return {
+                name: item.name,
+                ...getMissing(item, owned),
+                stock: owned.map(({ quantity, unit, place }) => ({
+                    quantity,
+                    unit,
+                    place,
+                })),
+            }
+        })
     }
 
     async add({ repas: ids, articles }: PlatsPrevusDto): Promise<void> {

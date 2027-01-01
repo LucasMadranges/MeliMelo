@@ -6,9 +6,11 @@ import {
     IsBoolean,
     IsIn,
     IsInt,
+    IsOptional,
     ValidateNested,
 } from 'class-validator'
-import { rayon } from '../../database/schema'
+import { rayon, stockPlace } from '../../database/schema'
+import { IsOptionalCode } from '../frigo/frigo.dto'
 import { IngredientDto } from '../recettes/recettes.dto'
 
 const repasMessage = 'Choisis au moins un repas'
@@ -16,6 +18,28 @@ const repasMessage = 'Choisis au moins un repas'
 export class ArticleDto extends IngredientDto {
     @IsIn(rayon.enumValues, { message: 'Choisis un rayon' })
     rayon: (typeof rayon.enumValues)[number]
+
+    @IsOptionalCode()
+    code?: string | null
+}
+
+class ArticleRangeDto {
+    @IsInt()
+    id: number
+
+    // Vide pour ne pas le ranger
+    @IsOptional()
+    @IsIn(stockPlace.enumValues, { message: 'Choisis un endroit' })
+    place: (typeof stockPlace.enumValues)[number] | null
+}
+
+export class RangementDto {
+    @IsArray()
+    @ArrayMinSize(1)
+    @ArrayMaxSize(500)
+    @ValidateNested({ each: true })
+    @Type(() => ArticleRangeDto)
+    articles: ArticleRangeDto[]
 }
 
 export class CocheDto {

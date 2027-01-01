@@ -71,6 +71,13 @@
             "when": 1798292716426,
             "tag": "0009_courses",
             "breakpoints": true
+        },
+        {
+            "idx": 10,
+            "version": "7",
+            "when": 1798815176067,
+            "tag": "0010_frigo",
+            "breakpoints": true
         }
     ]
 }

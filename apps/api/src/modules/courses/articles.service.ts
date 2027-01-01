@@ -1,17 +1,23 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
-import { and, asc, eq, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, sql } from 'drizzle-orm'
 import { db } from '../../database/database'
 import { articles, ingredients } from '../../database/schema'
+import { CodesService } from '../frigo/codes.service'
+import { StocksService } from '../frigo/stocks.service'
 import {
     IngredientsService,
     type Transaction,
 } from '../ingredients/ingredients.service'
 import { addQuantities, type Item } from '../ingredients/quantity'
-import type { ArticleDto } from './courses.dto'
+import type { ArticleDto, RangementDto } from './courses.dto'
 
 @Injectable()
 export class ArticlesService {
-    constructor(private readonly ingredientsService: IngredientsService) {}
+    constructor(
+        private readonly codesService: CodesService,
+        private readonly ingredientsService: IngredientsService,
+        private readonly stocksService: StocksService
+    ) {}
 
     list() {
         return db
@@ -28,10 +34,11 @@ export class ArticlesService {
             .orderBy(asc(sql`lower(${ingredients.name})`), asc(articles.id))
     }
 
-    create({ rayon, ...item }: ArticleDto) {
+    create({ rayon, code, ...item }: ArticleDto) {
         return db.transaction(async (transaction) => {
             const [id] = await this.add(transaction, [item])
             await this.setRayon(transaction, item.name, rayon)
+            if (code) await this.codesService.save(transaction, code, item)
 
             return { id }
         })
@@ -135,6 +142,39 @@ export class ArticlesService {
 
     async emptyBasket(): Promise<void> {
         await db.delete(articles).where(eq(articles.checked, true))
+        await this.ingredientsService.removeUnused()
+    }
+
+    // Sans endroit, l'article quitte seulement le panier. Un article ajouté au
+    // panier entre-temps y reste
+    async store({ articles: choices }: RangementDto): Promise<void> {
+        const places = new Map(choices.map(({ id, place }) => [id, place]))
+
+        await db.transaction(async (transaction) => {
+            const removed = await transaction
+                .delete(articles)
+                .where(
+                    and(
+                        eq(articles.checked, true),
+                        inArray(articles.id, [...places.keys()])
+                    )
+                )
+                .returning()
+
+            for (const { id, ingredientId, quantity, unit } of removed) {
+                const place = places.get(id)
+
+                if (!place) continue
+
+                await this.stocksService.add(transaction, {
+                    ingredientId,
+                    quantity,
+                    unit,
+                    place,
+                    expiresOn: null,
+                })
+            }
+        })
         await this.ingredientsService.removeUnused()
     }
 

@@ -28,6 +28,24 @@ const conversions: Partial<
 const round = (quantity: number) =>
     Math.min(MAX_QUANTITY, Math.max(0.01, Math.round(quantity * 100) / 100))
 
+// Dans la plus petite unité, pour comparer : 1 kg devient 1000 g
+export function toBase({ quantity, unit }: Quantity) {
+    const { small, factor } = conversions[unit] ?? { small: unit, factor: 1 }
+
+    return {
+        amount: Math.round((quantity ?? 0) * factor * 100) / 100,
+        unit: small,
+    }
+}
+
+export function fromBase(amount: number, unit: Unit) {
+    const big = conversions[unit]?.big
+
+    return big && amount >= 1000
+        ? { quantity: round(amount / 1000), unit: big }
+        : { quantity: round(amount), unit }
+}
+
 export function scaleQuantity(
     quantity: number | null,
     from: number,
@@ -57,9 +75,7 @@ export function addQuantities(a: Quantity, b: Quantity): Quantity | null {
 
     const total = a.quantity * first.factor + b.quantity * second.factor
 
-    return total >= 1000
-        ? { quantity: round(total / 1000), unit: first.big }
-        : { quantity: round(total), unit: first.small }
+    return fromBase(total, first.small)
 }
 
 export function mergeItems(items: Item[]): Item[] {

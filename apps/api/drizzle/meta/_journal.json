@@ -78,6 +78,13 @@
             "when": 1798815176067,
             "tag": "0010_frigo",
             "breakpoints": true
+        },
+        {
+            "idx": 11,
+            "version": "7",
+            "when": 1798837271193,
+            "tag": "0011_anniversaires",
+            "breakpoints": true
         }
     ]
 }

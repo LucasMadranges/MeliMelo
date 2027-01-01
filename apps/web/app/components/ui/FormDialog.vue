@@ -13,7 +13,7 @@
                 </UiButton>
 
                 <UiButton
-                    v-if="form.id !== null"
+                    v-if="form.id !== null && canRemove"
                     :look="confirming ? 'danger' : 'danger-text'"
                     :disabled="form.loading"
                     @click="remove"
@@ -35,8 +35,9 @@ const props = withDefaults(
         title: string
         form: Omit<ItemForm, 'open' | 'save'>
         addLabel?: string
+        canRemove?: boolean
     }>(),
-    { addLabel: 'Ajouter' }
+    { addLabel: 'Ajouter', canRemove: true }
 )
 
 const emit = defineEmits<{

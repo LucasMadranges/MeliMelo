@@ -1,4 +1,5 @@
-import type { IngredientUnit, Moment } from './recettes.type'
+import type { Owned, Place } from './frigo.type'
+import type { IngredientUnit, Moment, PlatIngredient } from './recettes.type'
 
 export type Rayon =
     | 'fruits-legumes'
@@ -26,6 +27,13 @@ export interface KnownIngredient {
     name: string
     // Vide tant que personne ne l'a choisi
     rayon: Rayon | null
+    place: Place | null
+}
+
+// Ingrédient des plats prévus, comparé à ce qu'il y a dans Frigo
+export interface NeededIngredient extends PlatIngredient {
+    isMissing: boolean
+    stock: Owned[]
 }
 
 export interface RepasPrevu {

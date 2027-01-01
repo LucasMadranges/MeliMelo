@@ -5,11 +5,7 @@
     >
         <template v-if="items">
             <p class="help">
-                {{
-                    items.length
-                        ? 'Décoche ce que vous avez déjà à la maison.'
-                        : "Ces plats n'ont pas encore d'ingrédients."
-                }}
+                {{ help }}
             </p>
 
             <UiList v-if="items.length">
@@ -20,6 +16,9 @@
                 >
                     <span class="name" :class="{ soft: !item.isMissing }">
                         {{ item.name }}
+                        <span v-if="item.stock.length" class="details owned">
+                            {{ describeOwned(item.stock) }}
+                        </span>
                     </span>
                     <strong :class="{ soft: !item.isMissing }">
                         {{ formatQuantity(item.quantity, item.unit) }}
@@ -86,10 +85,10 @@
 
 <script setup lang="ts">
 import { describeRepas } from '~/utils/courses'
-import type { RepasPrevu } from '~/utils/courses.type'
+import type { NeededIngredient, RepasPrevu } from '~/utils/courses.type'
 import { plural } from '~/utils/fitness'
+import { describeOwned } from '~/utils/frigo'
 import { formatQuantity } from '~/utils/recettes'
-import type { PlatIngredient } from '~/utils/recettes.type'
 
 const emit = defineEmits<{
     added: []
@@ -101,7 +100,7 @@ const { errorMessage, loading, send } = useRequest()
 
 const repas = ref<(RepasPrevu & { isChosen: boolean })[] | null>(null)
 // Ingrédients des repas choisis, à la deuxième étape
-const items = ref<(PlatIngredient & { isMissing: boolean })[] | null>(null)
+const items = ref<NeededIngredient[] | null>(null)
 
 const chosen = computed(() =>
     (repas.value ?? []).filter(({ isChosen }) => isChosen).map(({ id }) => id)
@@ -109,6 +108,16 @@ const chosen = computed(() =>
 const missing = computed(() =>
     (items.value ?? []).filter(({ isMissing }) => isMissing)
 )
+
+const help = computed(() => {
+    if (!items.value?.length) {
+        return "Ces plats n'ont pas encore d'ingrédients."
+    }
+
+    return items.value.some(({ stock }) => stock.length)
+        ? 'Ce que vous avez déjà est décoché.'
+        : 'Décoche ce que vous avez déjà à la maison.'
+})
 
 watch(open, async (isOpen) => {
     if (!isOpen) return
@@ -124,10 +133,9 @@ watch(open, async (isOpen) => {
 
 const showIngredients = () =>
     send(async () => {
-        const list = await api<PlatIngredient[]>('plats', {
+        items.value = await api<NeededIngredient[]>('plats', {
             query: { repas: chosen.value.join(',') },
         })
-        items.value = list.map((item) => ({ ...item, isMissing: true }))
     })
 
 const add = async () => {
@@ -175,6 +183,10 @@ strong {
 
 .details {
     font-size: var(--text-note);
+}
+
+.owned {
+    display: block;
 }
 
 .photo {

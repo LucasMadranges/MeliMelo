@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { describeEnd, describeRepas, findRayon, groupArticles } from './courses'
+import { describeRepas, findRayon, groupArticles } from './courses'
 import type { Article, RepasPrevu } from './courses.type'
 
 const article = (id: number, change: Partial<Article>): Article => ({
@@ -38,8 +38,8 @@ describe('groupArticles', () => {
 
 describe('findRayon', () => {
     const known = [
-        { name: 'Lait', rayon: 'frais' as const },
-        { name: 'Sel', rayon: null },
+        { name: 'Lait', rayon: 'frais' as const, place: null },
+        { name: 'Sel', rayon: null, place: null },
     ]
 
     it('retrouve le rayon déjà choisi', () => {
@@ -65,23 +65,5 @@ describe('describeRepas', () => {
         expect(describeRepas({ ...repas, added: true })).toBe(
             'Mercredi 13, midi · 2 personnes · déjà ajouté'
         )
-    })
-})
-
-describe('describeEnd', () => {
-    it.each([
-        [
-            2,
-            8,
-            'Les 2 articles du panier seront retirés de la liste. Les 8 autres y restent pour la prochaine fois.',
-        ],
-        [
-            1,
-            1,
-            "L'article du panier sera retiré de la liste. L'autre y reste pour la prochaine fois.",
-        ],
-        [3, 0, 'Les 3 articles du panier seront retirés de la liste.'],
-    ])('%i dans le panier, %i restants', (basket, left, expected) => {
-        expect(describeEnd(basket, left)).toBe(expected)
     })
 })

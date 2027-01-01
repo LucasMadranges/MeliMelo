@@ -4,6 +4,12 @@
         :form="form"
         @submit="save"
     >
+        <FrigoScanButton
+            v-if="form.id === null"
+            :known="known"
+            @product="fill"
+        />
+
         <IngredientsNameField
             v-model="fields.name"
             label="Article"
@@ -27,6 +33,7 @@
 <script setup lang="ts">
 import type { ItemForm } from '~/composables/useItemForm'
 import { findRayon, rayons } from '~/utils/courses'
+import type { ScannedProduct } from '~/utils/frigo.type'
 import type { Article, KnownIngredient, Rayon } from '~/utils/courses.type'
 import { formatInput, getItemError, parseQuantity } from '~/utils/recettes'
 import type { IngredientUnit } from '~/utils/recettes.type'
@@ -38,6 +45,7 @@ const props = defineProps<{
 
 const form = toRef(props, 'form')
 const isRayonChosen = ref(false)
+const code = ref<string | null>(null)
 const fields = reactive({
     name: '',
     quantity: '',
@@ -53,8 +61,16 @@ watch(
     }
 )
 
+const fill = (product: ScannedProduct) => {
+    code.value = product.code
+    fields.name = product.name
+    fields.quantity = formatInput(product.quantity)
+    fields.unit = product.unit
+}
+
 const open = (article?: Article) => {
     isRayonChosen.value = Boolean(article)
+    code.value = null
     fields.name = article?.name ?? ''
     fields.quantity = formatInput(article?.quantity)
     fields.unit = article?.unit ?? 'piece'
@@ -68,7 +84,7 @@ const save = () => {
     const error = getItemError(name, quantity)
 
     if (error) form.value.errorMessage = error
-    else void form.value.save({ ...fields, name, quantity })
+    else void form.value.save({ ...fields, name, quantity, code: code.value })
 }
 
 defineExpose({ open })

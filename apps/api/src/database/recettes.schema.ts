@@ -52,6 +52,13 @@ export const rayon = pgEnum('rayon', [
     'autre',
 ])
 
+// Endroit où un produit est rangé à la maison
+export const stockPlace = pgEnum('stock_place', [
+    'frigo',
+    'congelateur',
+    'placards',
+])
+
 export const repasMoment = pgEnum('repas_moment', ['midi', 'soir'])
 
 // Partagés entre tous les comptes, comme les chats
@@ -70,7 +77,7 @@ export const plats = pgTable(
     (table) => [check('plats_servings', sql`${table.servings} > 0`)]
 )
 
-// Liste commune aux recettes et aux courses, que Frigo pourra réutiliser
+// Liste commune aux recettes, aux courses et à Frigo
 export const ingredients = pgTable(
     'ingredients',
     {
@@ -78,6 +85,7 @@ export const ingredients = pgTable(
         name: text('name').notNull(),
         // Vide tant que personne ne l'a choisi
         rayon: rayon('rayon'),
+        place: stockPlace('place'),
     },
     (table) => [uniqueIndex('ingredients_name').on(sql`lower(${table.name})`)]
 )

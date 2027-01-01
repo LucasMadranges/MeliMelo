@@ -1,7 +1,13 @@
 import { Injectable } from '@nestjs/common'
 import { asc, inArray, sql } from 'drizzle-orm'
 import { db } from '../../database/database'
-import { articles, ingredients, platIngredients } from '../../database/schema'
+import {
+    articles,
+    codesBarres,
+    ingredients,
+    platIngredients,
+    stocks,
+} from '../../database/schema'
 
 export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
 
@@ -9,7 +15,11 @@ export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
 export class IngredientsService {
     list() {
         return db
-            .select({ name: ingredients.name, rayon: ingredients.rayon })
+            .select({
+                name: ingredients.name,
+                rayon: ingredients.rayon,
+                place: ingredients.place,
+            })
             .from(ingredients)
             .orderBy(asc(sql`lower(${ingredients.name})`))
     }
@@ -34,10 +44,14 @@ export class IngredientsService {
         return new Map(found.map(({ id, name }) => [name.toLowerCase(), id]))
     }
 
-    // Ceux dont le rayon a été choisi sont gardés, pour ne plus le demander
+    // Ceux dont le rayon ou l'endroit a été choisi sont gardés, pour ne plus
+    // le demander
     async removeUnused(): Promise<void> {
         await db.delete(ingredients).where(
             sql`${ingredients.rayon} is null
+            and ${ingredients.place} is null
+            and not exists (select from ${stocks} where ${stocks.ingredientId} = ${ingredients.id})
+            and not exists (select from ${codesBarres} where ${codesBarres.ingredientId} = ${ingredients.id})
             and not exists (select from ${platIngredients} where ${platIngredients.ingredientId} = ${ingredients.id})
             and not exists (select from ${articles} where ${articles.ingredientId} = ${ingredients.id})`
         )

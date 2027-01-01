@@ -48,16 +48,3 @@ export const describeRepas = ({ date, moment, servings, added }: RepasPrevu) =>
     ]
         .filter(Boolean)
         .join(' · ')
-
-export function describeEnd(basket: number, left: number): string {
-    const removed =
-        basket === 1
-            ? "L'article du panier sera retiré de la liste."
-            : `Les ${basket} articles du panier seront retirés de la liste.`
-
-    if (!left) return removed
-
-    return left === 1
-        ? `${removed} L'autre y reste pour la prochaine fois.`
-        : `${removed} Les ${left} autres y restent pour la prochaine fois.`
-}

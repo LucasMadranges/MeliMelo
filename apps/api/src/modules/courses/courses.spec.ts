@@ -174,10 +174,12 @@ describe('Courses', () => {
             const id = await add()
             await alice('delete', `${id}`)
 
-            expect(await getKnown()).toEqual([{ name: 'Lait', rayon: 'frais' }])
+            expect(await getKnown()).toMatchObject([
+                { name: 'Lait', rayon: 'frais' },
+            ])
 
             await add({ rayon: 'boissons' })
-            expect(await getKnown()).toEqual([
+            expect(await getKnown()).toMatchObject([
                 { name: 'Lait', rayon: 'boissons' },
             ])
         })
@@ -248,8 +250,20 @@ describe('Courses', () => {
             expect(
                 (await alice('get', `plats?repas=${salade},${sauce}`)).body
             ).toEqual([
-                { name: 'Tomates', quantity: 1.25, unit: 'kg' },
-                { name: 'Feta', quantity: 100, unit: 'g' },
+                {
+                    name: 'Tomates',
+                    quantity: 1.25,
+                    unit: 'kg',
+                    isMissing: true,
+                    stock: [],
+                },
+                {
+                    name: 'Feta',
+                    quantity: 100,
+                    unit: 'g',
+                    isMissing: true,
+                    stock: [],
+                },
             ])
         })
 

@@ -14,12 +14,18 @@ import { FideliteModule } from './modules/fidelite/fidelite.module'
 import { FitnessModule } from './modules/fitness/fitness.module'
 import { FrigoModule } from './modules/frigo/frigo.module'
 import { MeModule } from './modules/me/me.module'
+import { NotesModule } from './modules/notes/notes.module'
 import { RecettesModule } from './modules/recettes/recettes.module'
 import { WeatherModule } from './modules/weather/weather.module'
 
 @Module({
     imports: [
-        AuthModule.forRoot({ auth, disableGlobalAuthGuard: true }),
+        AuthModule.forRoot({
+            auth,
+            disableGlobalAuthGuard: true,
+            // Une longue note dépasse la limite habituelle de 100 ko
+            bodyParser: { json: { limit: '1mb' } },
+        }),
         AnimauxModule,
         AnniversairesModule,
         BudgetModule,
@@ -29,6 +35,7 @@ import { WeatherModule } from './modules/weather/weather.module'
         FitnessModule,
         FrigoModule,
         MeModule,
+        NotesModule,
         RecettesModule,
         WeatherModule,
     ],

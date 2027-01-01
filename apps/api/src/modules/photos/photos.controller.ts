@@ -11,6 +11,7 @@ import {
     UseInterceptors,
 } from '@nestjs/common'
 import { FileInterceptor } from '@nestjs/platform-express'
+import { UserId } from '../auth/user-id.decorator'
 import { PhotosService } from './photos.service'
 
 const MAX_SIZE = 2 * 1024 * 1024
@@ -23,8 +24,8 @@ export class PhotosController {
     @Get(':id')
     @Header('Cache-Control', 'private, max-age=31536000, immutable')
     @Header('X-Content-Type-Options', 'nosniff')
-    async get(@Param('id', ParseIntPipe) id: number) {
-        return new StreamableFile(await this.photosService.get(id), {
+    async get(@UserId() userId: string, @Param('id', ParseIntPipe) id: number) {
+        return new StreamableFile(await this.photosService.get(userId, id), {
             type: 'image/jpeg',
         })
     }

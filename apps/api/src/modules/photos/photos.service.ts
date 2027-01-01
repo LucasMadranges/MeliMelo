@@ -5,11 +5,12 @@ import {
     Logger,
     NotFoundException,
 } from '@nestjs/common'
-import { eq, sql } from 'drizzle-orm'
+import { and, eq, inArray, sql } from 'drizzle-orm'
 import { randomUUID } from 'node:crypto'
 import { db } from '../../database/database'
 import {
     chats,
+    pages,
     personnes,
     photos,
     plats,
@@ -17,6 +18,15 @@ import {
     user,
 } from '../../database/schema'
 import { StorageService } from '../storage/storage.service'
+
+// Une photo qui n'est que dans les notes privées de l'autre reste cachée
+const isVisible = (userId: string) => sql`(
+    not exists (select from ${pages} where ${photos.id} = any(${pages.photoIds}))
+    or exists (
+        select from ${pages} where ${photos.id} = any(${pages.photoIds})
+        and (${pages.ownerId} is null or ${pages.ownerId} = ${userId})
+    )
+)`
 
 const JPEG_START = Buffer.from([0xff, 0xd8, 0xff])
 
@@ -26,11 +36,23 @@ export class PhotosService {
 
     constructor(private readonly storageService: StorageService) {}
 
-    async get(id: number): Promise<Uint8Array> {
+    // Retire les photos que la personne n'a pas le droit de voir
+    async keepVisible(userId: string, ids: number[]): Promise<number[]> {
+        if (!ids.length) return []
+
+        const visible = await db
+            .select({ id: photos.id })
+            .from(photos)
+            .where(and(inArray(photos.id, ids), isVisible(userId)))
+
+        return visible.map(({ id }) => id)
+    }
+
+    async get(userId: string, id: number): Promise<Uint8Array> {
         const [photo] = await db
             .select({ key: photos.key })
             .from(photos)
-            .where(eq(photos.id, id))
+            .where(and(eq(photos.id, id), isVisible(userId)))
         const data = photo && (await this.storageService.get(photo.key))
 
         if (!data) throw new NotFoundException('Photo introuvable')
@@ -70,6 +92,7 @@ export class PhotosService {
             .where(
                 sql`${photos.createdAt} < now() - interval '1 hour'
                 and not exists (select from ${chats} where ${chats.photoId} = ${photos.id})
+                and not exists (select from ${pages} where ${photos.id} = any(${pages.photoIds}))
                 and not exists (select from ${personnes} where ${personnes.photoId} = ${photos.id})
                 and not exists (select from ${plats} where ${plats.photoId} = ${photos.id})
                 and not exists (select from ${produits} where ${produits.photoId} = ${photos.id})

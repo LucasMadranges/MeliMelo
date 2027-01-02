@@ -38,17 +38,25 @@ export async function createTestUser(
     )
 }
 
+export async function getCookie(
+    app: TestApp,
+    firstName: string
+): Promise<string[]> {
+    const signIn = await request(app.getHttpServer())
+        .post('/api/auth/sign-in/email')
+        .set('Origin', 'http://localhost:3000')
+        .send({ email: `${firstName.toLowerCase()}@test.fr`, password })
+
+    return signIn.get('Set-Cookie') ?? []
+}
+
 // Renvoie une fonction qui appelle l'API d'un module avec la session de la personne
 export async function signInAs(
     app: TestApp,
     firstName: string,
     module = 'budget'
 ) {
-    const signIn = await request(app.getHttpServer())
-        .post('/api/auth/sign-in/email')
-        .set('Origin', 'http://localhost:3000')
-        .send({ email: `${firstName.toLowerCase()}@test.fr`, password })
-    const cookie = signIn.get('Set-Cookie') ?? []
+    const cookie = await getCookie(app, firstName)
 
     return async <T = unknown>(
         method: 'get' | 'post' | 'put' | 'delete',

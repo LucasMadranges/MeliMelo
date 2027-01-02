@@ -2,6 +2,7 @@
 export interface ContentNode {
     type: string
     text?: string
+    marks?: { type: string; attrs?: Record<string, unknown> }[]
     attrs?: Record<string, unknown>
     content?: ContentNode[]
 }

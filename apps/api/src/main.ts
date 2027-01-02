@@ -10,6 +10,8 @@ async function bootstrap() {
     })
 
     app.setGlobalPrefix('api')
+    // Enregistre les notes ouvertes avant de s'arrêter
+    app.enableShutdownHooks()
 
     const config = new DocumentBuilder()
         .setTitle('MeliMelo - API Docs')

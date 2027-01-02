@@ -22,6 +22,11 @@ export class NotesController {
         return this.notesService.list(userId)
     }
 
+    @Get('recentes')
+    listRecent(@UserId() userId: string) {
+        return this.notesService.listRecent(userId)
+    }
+
     @Get('recherche')
     search(@UserId() userId: string, @Query('q') query: unknown) {
         return this.notesService.search(

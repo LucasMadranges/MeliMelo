@@ -32,6 +32,7 @@
                 <AccueilWeather />
                 <AccueilAnniversaires />
                 <AccueilSemaine />
+                <AccueilNotes />
             </div>
             <NavigationContainer v-show="tab === 'pages'" />
         </div>

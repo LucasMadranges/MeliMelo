@@ -266,6 +266,31 @@ describe('Notes', () => {
         expect(await search(bob, '%20')).toEqual([])
     })
 
+    it('retrouve les cinq dernières notes que chacun a modifiées', async () => {
+        const recent = async (api: Api) =>
+            (await api<Page[]>('get', 'recentes')).body.map(({ id }) => id)
+
+        const shared = await add(alice)
+        const own = await add(alice, { isPrivate: true })
+        const other = await add(bob)
+        expect(await recent(alice)).toEqual([own, shared])
+        expect(await recent(bob)).toEqual([other])
+
+        // Bob passe après Alice : la note reste dans les deux listes
+        await save(alice, shared)
+        await save(bob, shared, { version: 2 })
+        expect(await recent(alice)).toEqual([shared, own])
+        expect(await recent(bob)).toEqual([shared, other])
+
+        // Rendue privée par Bob, Alice ne la voit plus
+        await bob('put', `${shared}/place`, { parentId: null, isPrivate: true })
+        expect(await recent(alice)).toEqual([own])
+
+        for (let count = 0; count < 5; count++) await add(alice)
+        expect(await recent(alice)).toHaveLength(5)
+        expect(await recent(alice)).not.toContain(own)
+    })
+
     it('garde les notes partagées quand le compte est supprimé', async () => {
         const id = await add(alice)
         await add(alice, { isPrivate: true })

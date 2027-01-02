@@ -3,6 +3,7 @@ import type {
     NoteDraft,
     NotePage,
     NoteResult,
+    RecentNote,
 } from '~/utils/notes.type'
 import { createAutoSave, type SaveStatus } from '~/utils/auto-save'
 import { getTitle, isSameContent } from '~/utils/notes'
@@ -19,6 +20,32 @@ export const useNotes = (screen: string) => {
     return useAsyncData(`notes-${screen}`, () => api<NotePage[]>('notes'), {
         default: () => [],
     })
+}
+
+// Pour l'accueil, relu en revenant sur l'app
+export const useRecentNotes = () => {
+    const api = useApi('/api/notes')
+    const now = ref(Date.now())
+    const { data: notes, refresh } = useAsyncData(
+        'notes-recentes',
+        () => api<RecentNote[]>('recentes'),
+        { default: () => [], lazy: true, server: false }
+    )
+
+    const refreshOnReturn = () => {
+        if (document.hidden) return
+        now.value = Date.now()
+        void refresh()
+    }
+
+    onMounted(() =>
+        document.addEventListener('visibilitychange', refreshOnReturn)
+    )
+    onUnmounted(() =>
+        document.removeEventListener('visibilitychange', refreshOnReturn)
+    )
+
+    return { notes, now }
 }
 
 // Crée une page vide, puis l'ouvre

@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm'
 import {
     type AnyPgColumn,
+    customType,
     index,
     integer,
     jsonb,
@@ -11,6 +12,8 @@ import {
 } from 'drizzle-orm/pg-core'
 import type { PageContent } from '../modules/notes/content'
 import { user } from './auth.schema'
+
+const bytes = customType<{ data: Uint8Array }>({ dataType: () => 'bytea' })
 
 export const pages = pgTable(
     'pages',
@@ -27,6 +30,9 @@ export const pages = pgTable(
         // Émoji
         icon: text('icon'),
         content: jsonb('content').$type<PageContent>().notNull(),
+        // Document partagé (Yjs), d'où viennent le titre et le contenu.
+        // Vide jusqu'à la première ouverture
+        state: bytes('state'),
         // Contenu sans mise en forme, pour la recherche
         text: text('text').notNull(),
         // Toutes les photos passées par la page : en annulant, l'une d'elles
@@ -35,8 +41,6 @@ export const pages = pgTable(
             .array()
             .notNull()
             .default(sql`'{}'`),
-        // Augmente à chaque enregistrement, pour ne pas écraser celui de l'autre
-        version: integer('version').notNull().default(1),
         updatedAt: timestamp('updated_at', { withTimezone: true })
             .notNull()
             .defaultNow(),

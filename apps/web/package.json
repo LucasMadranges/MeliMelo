@@ -16,7 +16,10 @@
     "dependencies": {
         "@fontsource-variable/montserrat": "^5.3.1",
         "@fontsource-variable/roboto": "^5.3.1",
+        "@hocuspocus/provider": "^4.11.0",
         "@lucide/vue": "^1.58.0",
+        "@tiptap/extension-collaboration": "^3.35.4",
+        "@tiptap/extension-collaboration-caret": "^3.35.4",
         "@tiptap/extension-highlight": "^3.35.4",
         "@tiptap/extension-list": "^3.35.4",
         "@tiptap/extension-table": "^3.35.4",
@@ -25,11 +28,13 @@
         "@tiptap/pm": "^3.35.4",
         "@tiptap/starter-kit": "^3.35.4",
         "@tiptap/vue-3": "^3.35.4",
+        "@tiptap/y-tiptap": "^3.3.3",
         "@vite-pwa/nuxt": "^1.1.1",
         "better-auth": "^1.7.31",
         "nuxt": "^4.6.1",
         "vue": "^3.5.43",
         "vue-router": "^5.3.1",
+        "yjs": "^13.6.33",
         "zxing-wasm": "^3.1.9"
     },
     "devDependencies": {

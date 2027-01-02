@@ -1,23 +1,24 @@
 import {
     BadRequestException,
-    ConflictException,
     Injectable,
     NotFoundException,
 } from '@nestjs/common'
 import { and, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
+import { encodeStateAsUpdate } from 'yjs'
 import { db } from '../../database/database'
 import { pageEdits, pages, user } from '../../database/schema'
 import { PhotosService } from '../photos/photos.service'
-import {
-    emptyContent,
-    findExtract,
-    getPhotoIds,
-    getText,
-    type PageContent,
-} from './content'
-import type { NewPageDto, PageDto, PlaceDto } from './notes.dto'
+import { emptyContent, findExtract, getText } from './content'
+import { type PageDocument, toDocument } from './document'
+import type { NewPageDto, PlaceDto } from './notes.dto'
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
+
+export interface PageEdit {
+    userId: string
+    // Photos ajoutées
+    photoIds: number[]
+}
 
 const MAX_RECENT = 5
 
@@ -92,12 +93,13 @@ export class NotesService {
     async get(userId: string, id: number) {
         const [page] = await db
             .select({
-                ...summary,
+                id: pages.id,
+                title: pages.title,
                 content: pages.content,
-                version: pages.version,
+                state: pages.state,
+                isPrivate: summary.isPrivate,
             })
             .from(pages)
-            .leftJoin(user, eq(user.id, pages.updatedBy))
             .where(and(eq(pages.id, id), isVisible(userId)))
 
         if (!page) throw new NotFoundException('Page introuvable')
@@ -105,16 +107,14 @@ export class NotesService {
         return page
     }
 
-    async create(
-        userId: string,
-        { title, parentId, isPrivate, content = emptyContent() }: NewPageDto
-    ) {
+    async create(userId: string, { title, parentId, isPrivate }: NewPageDto) {
         const page = {
             title,
             parentId,
             ownerId: await this.getOwner(userId, parentId, isPrivate),
             updatedBy: userId,
-            ...(await this.describe(userId, content)),
+            content: emptyContent(),
+            text: '',
         }
 
         return db.transaction(async (transaction) => {
@@ -128,35 +128,60 @@ export class NotesService {
         })
     }
 
-    async update(userId: string, id: number, page: PageDto) {
-        const { title, content, version } = page
-        await this.get(userId, id)
+    // Une note d'avant l'écriture à deux est convertie à sa première ouverture
+    async getState(userId: string, id: number): Promise<Uint8Array> {
+        const { title, content, state } = await this.get(userId, id)
+        if (state) return state
 
-        const { photoIds, ...change } = await this.describe(userId, content)
+        const converted = encodeStateAsUpdate(toDocument(title, content))
+        await db.update(pages).set({ state: converted }).where(eq(pages.id, id))
+
+        return converted
+    }
+
+    // edits : ce que chacun a fait depuis le dernier enregistrement
+    async save(
+        id: number,
+        { title, content }: PageDocument,
+        state: Uint8Array,
+        edits: PageEdit[]
+    ): Promise<void> {
+        const photoIds = (
+            await Promise.all(
+                edits
+                    .filter((edit) => edit.photoIds.length)
+                    .map((edit) =>
+                        this.photosService.keepVisible(
+                            edit.userId,
+                            edit.photoIds
+                        )
+                    )
+            )
+        ).flat()
+
         await db.transaction(async (transaction) => {
-            const [updated] = await transaction
+            const [saved] = await transaction
                 .update(pages)
                 .set({
-                    ...change,
-                    title,
-                    photoIds: sql`array(select distinct unnest(${pages.photoIds} || ${sql.param(photoIds, pages.photoIds)}))`,
-                    version: version + 1,
-                    updatedAt: new Date(),
-                    updatedBy: userId,
+                    state,
+                    ...(edits.length && {
+                        title,
+                        content,
+                        text: getText(content),
+                        photoIds: sql`array(select distinct unnest(${pages.photoIds} || ${sql.param(photoIds, pages.photoIds)}))`,
+                        updatedAt: new Date(),
+                        updatedBy: edits.at(-1)!.userId,
+                    }),
                 })
-                .where(and(eq(pages.id, id), eq(pages.version, version)))
+                .where(eq(pages.id, id))
                 .returning({ id: pages.id })
+            // Supprimée entre-temps
+            if (!saved) return
 
-            if (!updated) {
-                throw new ConflictException(
-                    "Cette page vient d'être modifiée ailleurs"
-                )
+            for (const userId of new Set(edits.map((edit) => edit.userId))) {
+                await this.recordEdit(transaction, userId, id)
             }
-
-            await this.recordEdit(transaction, userId, id)
         })
-
-        return this.get(userId, id)
     }
 
     async setIcon(userId: string, id: number, icon: string | null) {
@@ -211,17 +236,6 @@ export class NotesService {
                 target: [pageEdits.userId, pageEdits.pageId],
                 set: { editedAt },
             })
-    }
-
-    private async describe(userId: string, content: PageContent) {
-        return {
-            content,
-            text: getText(content),
-            photoIds: await this.photosService.keepVisible(
-                userId,
-                getPhotoIds(content)
-            ),
-        }
     }
 
     // Une sous-page est dans le même espace que sa page

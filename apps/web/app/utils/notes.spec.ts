@@ -7,8 +7,6 @@ import {
     getTitle,
     getTree,
     getVisiblePages,
-    trimContent,
-    isSameContent,
     lastEmoji,
     toHref,
 } from './notes'
@@ -73,60 +71,6 @@ describe('getVisiblePages', () => {
         ])
         expect(show([], true)).toEqual([[5, 0]])
         expect(getVisiblePages(pages, false, [])[0]!.hasSubPages).toBe(true)
-    })
-})
-
-describe('trimContent', () => {
-    const text = {
-        type: 'paragraph',
-        content: [{ type: 'text', text: 'a' }],
-    }
-
-    it('retire les lignes vides de la fin, mais en garde une', () => {
-        const empty = { type: 'paragraph' }
-
-        expect(
-            trimContent({ type: 'doc', content: [empty, text, empty, empty] })
-        ).toEqual({ type: 'doc', content: [empty, text] })
-        expect(trimContent({ type: 'doc', content: [empty, empty] })).toEqual({
-            type: 'doc',
-            content: [empty],
-        })
-    })
-})
-
-describe('isSameContent', () => {
-    it("ignore l'ordre des champs, que la base change", () => {
-        const link = { type: 'link', attrs: { href: 'a', rel: null } }
-        const text = { type: 'text', text: 'a', marks: [link] }
-
-        expect(
-            isSameContent(
-                { type: 'doc', content: [text] },
-                {
-                    content: [
-                        {
-                            marks: [
-                                {
-                                    attrs: { rel: null, href: 'a' },
-                                    type: 'link',
-                                },
-                            ],
-                            text: 'a',
-                            type: 'text',
-                        },
-                    ],
-                    type: 'doc',
-                }
-            )
-        ).toBe(true)
-        expect(
-            isSameContent(
-                { type: 'doc', content: [text] },
-                { type: 'doc', content: [{ ...text, text: 'b' }] }
-            )
-        ).toBe(false)
-        expect(isSameContent(undefined, { type: 'doc' })).toBe(false)
     })
 })
 

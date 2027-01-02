@@ -1,4 +1,3 @@
-import type { JSONContent } from '@tiptap/vue-3'
 import type { NotePage } from './notes.type'
 import { addDays } from './fitness'
 import { formatDateNear, formatFullDate } from './animaux'
@@ -115,29 +114,3 @@ export function getVisiblePages(
                 : []),
         ])
 }
-
-// L'éditeur ajoute une ligne vide à la fin : ce n'est pas une modification
-export function trimContent(content: JSONContent): JSONContent {
-    const blocks = [...(content.content ?? [])]
-
-    while (
-        blocks.length > 1 &&
-        blocks.at(-1)!.type === 'paragraph' &&
-        !blocks.at(-1)!.content
-    ) {
-        blocks.pop()
-    }
-
-    return { ...content, content: blocks }
-}
-
-const sortFields = (_key: string, value: unknown) =>
-    value && typeof value === 'object' && !Array.isArray(value)
-        ? Object.fromEntries(
-              Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1))
-          )
-        : value
-
-// La base de données ne garde pas l'ordre des champs
-export const isSameContent = (first?: JSONContent, second?: JSONContent) =>
-    JSON.stringify(first, sortFields) === JSON.stringify(second, sortFields)

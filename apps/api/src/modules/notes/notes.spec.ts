@@ -1,6 +1,16 @@
 import { eq, sql } from 'drizzle-orm'
 import request from 'supertest'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import * as Y from 'yjs'
+import {
+    afterAll,
+    afterEach,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest'
 import {
     type Api,
     createTestApp,
@@ -8,24 +18,21 @@ import {
     signInAs,
     type TestApp,
 } from '../../../test/app'
+import { type OpenNote, openNote } from '../../../test/note'
 import { db } from '../../database/database'
 import { pages, photos, user } from '../../database/schema'
+import { NotesService } from './notes.service'
 
 interface Page {
     id: number
     parentId: number | null
     title: string
     isPrivate: boolean
-    version: number
-    content: object
 }
 
-const write = (text: string, photoId?: number) => ({
-    type: 'doc',
-    content: [
-        { type: 'paragraph', content: [{ type: 'text', text }] },
-        ...(photoId ? [{ type: 'photo', attrs: { photoId } }] : []),
-    ],
+const write = (text: string) => ({
+    type: 'doc' as const,
+    content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
 })
 
 describe('Notes', () => {
@@ -47,17 +54,34 @@ describe('Notes', () => {
     }
 
     const list = async (api: Api) => (await api<Page[]>('get', '')).body
-    const open = async (api: Api, id: number) => await api<Page>('get', `${id}`)
-    const save = (api: Api, id: number, change: object = {}) =>
-        api<Page>('put', `${id}`, {
-            title: 'Vacances',
-            content: write('Le ferry'),
-            version: 1,
-            ...change,
-        })
+    const getPage = async (id: number) =>
+        (await db.select().from(pages).where(eq(pages.id, id)))[0]
+
+    const notes: OpenNote[] = []
+    const open = async (...args: [string | null, number, string?]) => {
+        const note = await openNote(app, ...args)
+        notes.push(note)
+
+        return note
+    }
+
+    // Ouvre la page, la modifie, puis la quitte
+    const edit = async (
+        firstName: string,
+        id: number,
+        change: (note: OpenNote) => Promise<void>
+    ) => {
+        const note = await open(firstName, id)
+        await change(note)
+        const api = firstName === 'Alice' ? alice : bob
+        const { status } = await api('post', `${id}/enregistrement`)
+        expect(status).toBe(201)
+        note.close()
+    }
 
     beforeAll(async () => {
         app = await createTestApp()
+        await app.listen(0, '127.0.0.1')
     })
 
     beforeEach(async () => {
@@ -71,13 +95,17 @@ describe('Notes', () => {
         bobPhotos = await signInAs(app, 'Bob', 'photos')
     })
 
+    afterEach(() => {
+        for (const note of notes.splice(0)) note.close()
+    })
+
     afterAll(async () => {
         await db.delete(pages)
         await db.delete(user)
         await app.close()
     })
 
-    it.each(['', '/1', '/recherche?q=a'])(
+    it.each(['', '/recentes', '/recherche?q=a'])(
         'demande une connexion pour notes%s',
         async (path) => {
             const { status } = await request(app.getHttpServer()).get(
@@ -106,8 +134,7 @@ describe('Notes', () => {
         ])
 
         const answers = [
-            await open(bob, own),
-            await save(bob, own),
+            await bob('post', `${own}/enregistrement`),
             await bob('put', `${own}/icone`, { icon: '🎁' }),
             await bob('put', `${own}/place`, {
                 parentId: null,
@@ -116,67 +143,153 @@ describe('Notes', () => {
             await bob('post', '', { title: 'x', parentId: own }),
             await bob('delete', `${own}`),
         ]
-        expect(answers.map(({ status }) => status)).toEqual(Array(6).fill(404))
-        expect((await open(alice, own)).status).toBe(200)
+        expect(answers.map(({ status }) => status)).toEqual(Array(5).fill(404))
+        expect((await open('Bob', own)).isRefused()).toBe(true)
+        expect((await open('Alice', own)).isRefused()).toBe(false)
     })
 
     it('enregistre le titre, le contenu et qui a modifié', async () => {
         const id = await add(alice)
-        const { status, body } = await save(bob, id, { title: ' Été ' })
-
-        expect(status).toBe(200)
-        expect(body).toMatchObject({ version: 2, updatedBy: 'Bob' })
-        expect((await open(alice, id)).body).toMatchObject({
-            title: 'Été',
-            content: write('Le ferry'),
-            version: 2,
-            updatedBy: 'Bob',
+        await edit('Bob', id, async (note) => {
+            await note.setTitle(' Été ')
+            await note.write('Le ferry')
         })
+
+        expect(await list(alice)).toMatchObject([
+            { title: 'Été', updatedBy: 'Bob' },
+        ])
+        expect(await getPage(id)).toMatchObject({
+            content: write('Le ferry'),
+            text: 'Le ferry',
+        })
+    })
+
+    it('enregistre tout seul après une pause', async () => {
+        const id = await add(alice)
+        const note = await open('Alice', id)
+        await note.write('Le ferry')
+
+        await expect
+            .poll(async () => (await getPage(id)).text, { timeout: 3000 })
+            .toBe('Le ferry')
+    })
+
+    it('garde les modifications de chacun si l’enregistrement échoue', async () => {
+        const id = await add(alice)
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        vi.spyOn(app.get(NotesService), 'save').mockRejectedValueOnce(
+            new Error('Base de données arrêtée')
+        )
+
+        await edit('Bob', id, (note) => note.write('ferry '))
+        expect((await getPage(id)).text).toBe('')
+        await edit('Alice', id, (note) => note.write('train '))
+        vi.restoreAllMocks()
+
+        expect((await getPage(id)).text).toBe('train ferry ')
+        expect((await bob<Page[]>('get', 'recentes')).body).toHaveLength(1)
     })
 
     it('accepte une page sans titre et une longue page', async () => {
         const id = await add(alice, { title: '' })
-        const content = write('mot '.repeat(100_000))
+        await edit('Alice', id, (note) => note.write('mot '.repeat(100_000)))
 
-        expect((await save(alice, id, { title: '', content })).status).toBe(200)
+        expect((await getPage(id)).text).toHaveLength(400_000)
     })
 
-    it("refuse d'écraser ce que l'autre vient d'écrire", async () => {
+    it('réunit ce que les deux écrivent en même temps', async () => {
         const id = await add(alice)
-        await save(bob, id)
-        const { status } = await save(alice, id, { content: write('Train') })
+        const mine = await open('Alice', id)
+        const other = await open('Bob', id)
+        await Promise.all([mine.write('ferry '), other.write('train ')])
 
-        expect(status).toBe(409)
-        expect((await open(alice, id)).body.content).toEqual(write('Le ferry'))
+        const isComplete = (note: OpenNote) =>
+            note.getText().includes('ferry') && note.getText().includes('train')
+        await mine.waitFor(() => isComplete(mine) && isComplete(other))
+        expect(mine.getText()).toBe(other.getText())
+
+        await alice('post', `${id}/enregistrement`)
+        const { text } = await getPage(id)
+        expect(text).toContain('ferry')
+        expect(text).toContain('train')
     })
 
-    it('ne garde qu’un de deux envois simultanés', async () => {
+    it('convertit une ancienne note une seule fois', async () => {
         const id = await add(alice)
-        const answers = await Promise.all([save(alice, id), save(bob, id)])
+        await db
+            .update(pages)
+            .set({ content: write('Le ferry') })
+            .where(eq(pages.id, id))
+        const before = await getPage(id)
 
-        expect(answers.map(({ status }) => status).sort()).toEqual([200, 409])
+        for (const firstName of ['Alice', 'Bob']) {
+            const note = await open(firstName, id)
+            expect(note.document.getText('title').toJSON()).toBe('Vacances')
+            expect(note.getText()).toBe('<paragraph>Le ferry</paragraph>')
+            note.close()
+        }
+
+        // L'ouvrir n'est pas la modifier
+        expect(await getPage(id)).toEqual({
+            ...before,
+            state: expect.any(Uint8Array) as Uint8Array,
+        })
+    })
+
+    it('ne compte pas une ligne vide ajoutée à la fin', async () => {
+        const id = await add(alice)
+        const { updatedAt } = await getPage(id)
+        await edit('Bob', id, async ({ document, waitFor }) => {
+            document
+                .getXmlFragment('content')
+                .push([new Y.XmlElement('paragraph')])
+            await waitFor(() => true)
+        })
+
+        expect(await getPage(id)).toMatchObject({ updatedAt })
+        expect((await bob<Page[]>('get', 'recentes')).body).toEqual([])
     })
 
     it.each([
-        { content: 'texte' },
-        { content: { type: 'paragraph' } },
-        { title: 'x'.repeat(201) },
-        { version: null },
-    ])('refuse %j', async (change) => {
-        expect((await save(alice, await add(alice), change)).status).toBe(400)
+        ['sans connexion', null, undefined],
+        ['depuis un autre site', 'Alice', 'https://ailleurs.test'],
+    ])('refuse d’ouvrir une page %s', async (_, firstName, origin) => {
+        const note = await open(firstName, await add(alice), origin)
+
+        expect(note.isRefused()).toBe(true)
+        expect(note.getText()).toBe('')
     })
 
-    it('crée une copie avec son contenu', async () => {
+    it('refuse un compte dont le mot de passe est temporaire', async () => {
         const id = await add(alice)
-        const copy = await add(alice, {
-            parentId: id,
-            content: write('Copie'),
-        })
+        await db
+            .update(user)
+            .set({ invitedAt: new Date() })
+            .where(eq(user.firstName, 'Bob'))
 
-        expect((await open(bob, copy)).body).toMatchObject({
-            parentId: id,
-            content: write('Copie'),
-        })
+        expect((await open('Bob', id)).isRefused()).toBe(true)
+    })
+
+    it('ferme la page chez l’autre quand elle devient privée', async () => {
+        const id = await add(alice)
+        const child = await add(alice, { parentId: id })
+        const mine = await open('Alice', child)
+        const other = await open('Bob', child)
+        await alice('put', `${id}/place`, { parentId: null, isPrivate: true })
+
+        await other.waitFor(other.isRefused)
+        await mine.write('Chut')
+        expect(mine.isRefused()).toBe(false)
+        expect(other.getText()).not.toContain('Chut')
+    })
+
+    it('ferme la page supprimée par l’autre', async () => {
+        const id = await add(alice)
+        const note = await open('Alice', id)
+        await bob('delete', `${id}`)
+
+        await note.waitFor(note.isRefused)
+        expect(await list(alice)).toEqual([])
     })
 
     it('range une sous-page dans le même espace que sa page', async () => {
@@ -194,12 +307,14 @@ describe('Notes', () => {
         await alice('put', `${id}/place`, { parentId: null, isPrivate: true })
 
         expect((await list(bob)).map((page) => page.id)).toEqual([other])
-        expect((await open(alice, grandchild)).body.isPrivate).toBe(true)
+        expect(
+            (await list(alice)).find(({ id }) => id === grandchild)
+        ).toMatchObject({ isPrivate: true })
 
         // Déplacée dans une page partagée, elle le devient
         await alice('put', `${id}/place`, { parentId: other, isPrivate: true })
         expect(await list(bob)).toHaveLength(4)
-        expect((await open(bob, id)).body.parentId).toBe(other)
+        expect((await getPage(id)).parentId).toBe(other)
     })
 
     it('refuse de ranger une page dans elle-même', async () => {
@@ -218,14 +333,11 @@ describe('Notes', () => {
         }
     })
 
-    it('change l’icône sans toucher à la version', async () => {
+    it('change l’icône', async () => {
         const id = await add(alice)
         await alice('put', `${id}/icone`, { icon: '👩‍👧' })
 
-        expect((await open(alice, id)).body).toMatchObject({
-            icon: '👩‍👧',
-            version: 1,
-        })
+        expect(await list(bob)).toMatchObject([{ icon: '👩‍👧' }])
         expect(
             (await alice('put', `${id}/icone`, { icon: 'plage' })).status
         ).toBe(400)
@@ -244,10 +356,7 @@ describe('Notes', () => {
 
     it('cherche dans les titres et le contenu visibles', async () => {
         const id = await add(alice, { title: 'Été' })
-        await save(alice, id, {
-            title: 'Été',
-            content: write('Réserver le ferry'),
-        })
+        await edit('Alice', id, (note) => note.write('Réserver le ferry'))
         await add(alice, { title: 'Ferry secret', isPrivate: true })
         const search = async (api: Api, query: string) =>
             (await api<object[]>('get', `recherche?q=${query}`)).body
@@ -277,8 +386,8 @@ describe('Notes', () => {
         expect(await recent(bob)).toEqual([other])
 
         // Bob passe après Alice : la note reste dans les deux listes
-        await save(alice, shared)
-        await save(bob, shared, { version: 2 })
+        await edit('Alice', shared, (note) => note.write('a'))
+        await edit('Bob', shared, (note) => note.write('b'))
         expect(await recent(alice)).toEqual([shared, own])
         expect(await recent(bob)).toEqual([shared, other])
 
@@ -322,23 +431,24 @@ describe('Notes', () => {
         it('cache à l’autre les photos d’une note privée', async () => {
             const photoId = await upload()
             const own = await add(alice, { isPrivate: true })
-            await save(alice, own, { content: write('Chut', photoId) })
+            await edit('Alice', own, (note) => note.addPhoto(photoId))
 
             expect((await alicePhotos('get', `${photoId}`)).status).toBe(200)
             expect((await bobPhotos('get', `${photoId}`)).status).toBe(404)
 
             // Aussi dans une page partagée : ce n'est plus un secret
-            await add(alice, { content: write('Regarde', photoId) })
+            await edit('Alice', await add(alice), (note) =>
+                note.addPhoto(photoId)
+            )
             expect((await bobPhotos('get', `${photoId}`)).status).toBe(200)
         })
 
         it('ne dévoile pas une photo privée en la citant ailleurs', async () => {
             const photoId = await upload()
             const own = await add(alice, { isPrivate: true })
-            await save(alice, own, { content: write('Chut', photoId) })
+            await edit('Alice', own, (note) => note.addPhoto(photoId))
 
-            const id = await add(bob, { content: write('Vu', photoId) })
-            await save(bob, id, { content: write('Vu', photoId) })
+            await edit('Bob', await add(bob), (note) => note.addPhoto(photoId))
 
             expect((await bobPhotos('get', `${photoId}`)).status).toBe(404)
         })
@@ -346,8 +456,12 @@ describe('Notes', () => {
         it('garde une photo retirée du texte tant que la page existe', async () => {
             const photoId = await upload()
             const id = await add(alice)
-            await save(alice, id, { content: write('Avec', photoId) })
-            await save(alice, id, { content: write('Sans'), version: 2 })
+            await edit('Alice', id, (note) => note.addPhoto(photoId))
+            await edit('Alice', id, ({ document, write }) => {
+                document.getXmlFragment('content').delete(1, 1)
+                return write('Sans')
+            })
+            expect((await getPage(id)).content).toEqual(write('Sans'))
             await db
                 .update(photos)
                 .set({ createdAt: sql`now() - interval '2 hours'` })

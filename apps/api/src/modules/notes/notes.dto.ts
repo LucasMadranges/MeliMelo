@@ -7,9 +7,7 @@ import {
     IsString,
     Matches,
     MaxLength,
-    ValidateBy,
 } from 'class-validator'
-import type { PageContent } from './content'
 
 // Un seul émoji, même composé (famille, drapeau…)
 const isEmoji = new RegExp('^\\p{RGI_Emoji}$', 'v')
@@ -22,21 +20,6 @@ const IsTitle = () =>
         ),
         IsString({ message: "Le titre n'est pas valide" }),
         MaxLength(200, { message: 'Le titre est trop long' })
-    )
-
-const IsContent = () =>
-    ValidateBy(
-        {
-            name: 'isContent',
-            validator: {
-                validate: (value: unknown) =>
-                    typeof value === 'object' &&
-                    value !== null &&
-                    'type' in value &&
-                    value.type === 'doc',
-            },
-        },
-        { message: "Le contenu n'est pas valide" }
     )
 
 const IsParent = () =>
@@ -56,22 +39,6 @@ export class NewPageDto {
     @IsOptional()
     @IsBoolean()
     isPrivate: boolean = false
-
-    @IsOptional()
-    @IsContent()
-    content?: PageContent
-}
-
-export class PageDto {
-    @IsTitle()
-    title: string
-
-    @IsContent()
-    content: PageContent
-
-    // Version lue avant d'écrire
-    @IsInt()
-    version: number
 }
 
 export class IconeDto {

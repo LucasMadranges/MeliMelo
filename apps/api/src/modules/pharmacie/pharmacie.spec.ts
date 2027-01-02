@@ -288,6 +288,13 @@ describe('Pharmacie', () => {
             expect(await getArticles()).toEqual([])
         })
 
+        it("n'est pas proposé comme ingrédient d'un plat", async () => {
+            await add({ quantity: 4 })
+            const recettes = await signInAs(app, 'Alice', 'recettes')
+
+            expect((await recettes('get', 'ingredients')).body).toEqual([])
+        })
+
         it('reste à reprendre quand le panier est vidé', async () => {
             await add({ quantity: 4 })
             const { body } = await courses<Article[]>('get', '')

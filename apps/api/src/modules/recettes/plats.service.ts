@@ -69,7 +69,10 @@ export class PlatsService {
     async listIngredients(): Promise<string[]> {
         const list = await this.ingredientsService.list()
 
-        return list.map(({ name }) => name)
+        // Les médicaments des courses ne se cuisinent pas
+        return list
+            .filter(({ rayon }) => rayon !== 'pharmacie')
+            .map(({ name }) => name)
     }
 
     create({ ingredients: items, etapes, ...plat }: PlatDto) {

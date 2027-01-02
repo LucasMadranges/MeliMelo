@@ -17,6 +17,7 @@ export const rayons: Record<Rayon, string> = {
     surgeles: 'Surgelés',
     boissons: 'Boissons',
     maison: 'Maison',
+    pharmacie: 'Pharmacie',
     animaux: 'Animaux',
     autre: 'Autre',
 }

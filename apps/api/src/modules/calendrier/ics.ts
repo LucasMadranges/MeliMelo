@@ -238,3 +238,20 @@ export function updateIcs(ics: string, fields: EvenementFields): string {
 
     return calendar.toString()
 }
+
+export const isRecurring = (ics: string): boolean =>
+    parse(ics)
+        .getAllSubcomponents('vevent')
+        .some((component) => {
+            const event = new ICAL.Event(component)
+
+            return event.isRecurring() || event.isRecurrenceException()
+        })
+
+// Une copie dans un autre calendrier a besoin de son propre identifiant
+export function withUid(ics: string, uid: string): string {
+    const calendar = parse(ics)
+    calendar.getFirstSubcomponent('vevent')!.updatePropertyWithValue('uid', uid)
+
+    return calendar.toString()
+}

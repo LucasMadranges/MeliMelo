@@ -16,3 +16,25 @@ export interface EvenementFields {
 export interface Evenement extends EvenementFields {
     isRecurring: boolean
 }
+
+export interface EvenementLu extends Evenement {
+    calendrierId: number
+    url: string
+    etag: string
+}
+
+export interface AutresSettings {
+    anniversaires: boolean
+    chats: boolean
+    repas: boolean
+}
+
+export interface Autre {
+    kind: 'anniversaire' | 'chat' | 'repas'
+    title: string
+    date: string
+    time: string | null
+    moment: 'midi' | 'soir' | null
+    // Page de l'app à ouvrir
+    path: string
+}

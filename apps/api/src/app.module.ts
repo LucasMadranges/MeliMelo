@@ -8,6 +8,7 @@ import { AnniversairesModule } from './modules/anniversaires/anniversaires.modul
 import { auth } from './modules/auth/auth'
 import { InvitationGuard } from './modules/auth/invitation.guard'
 import { BudgetModule } from './modules/budget/budget.module'
+import { CalendrierModule } from './modules/calendrier/calendrier.module'
 import { ComptesModule } from './modules/comptes/comptes.module'
 import { CoursesModule } from './modules/courses/courses.module'
 import { FideliteModule } from './modules/fidelite/fidelite.module'
@@ -29,6 +30,7 @@ import { WeatherModule } from './modules/weather/weather.module'
         AnimauxModule,
         AnniversairesModule,
         BudgetModule,
+        CalendrierModule,
         ComptesModule,
         CoursesModule,
         FideliteModule,

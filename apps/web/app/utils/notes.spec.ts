@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+    describeRecent,
     describeUpdate,
     getDestinations,
     getSubPages,
@@ -152,6 +153,19 @@ describe('textes', () => {
         }
 
         expect(describeUpdate(own, '2027-01-01')).toBe("Modifié aujourd'hui")
+    })
+})
+
+describe('describeRecent', () => {
+    it.each([
+        ['2027-01-12T09:50:00Z', 'Modifiée il y a 10 min'],
+        ['2027-01-12T07:00:00Z', 'Modifiée il y a 3 h'],
+        ['2027-01-11T22:30:00Z', 'Modifiée hier'],
+        ['2027-01-09T10:00:00Z', 'Modifiée le 9 janvier'],
+    ])('décrit %s', (updatedAt, expected) => {
+        expect(
+            describeRecent(updatedAt, Date.parse('2027-01-12T10:00:00Z'))
+        ).toBe(expected)
     })
 })
 

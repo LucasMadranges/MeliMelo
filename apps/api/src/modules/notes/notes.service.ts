@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common'
 import { and, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import { db } from '../../database/database'
-import { pages, user } from '../../database/schema'
+import { pageEdits, pages, user } from '../../database/schema'
 import { PhotosService } from '../photos/photos.service'
 import {
     emptyContent,
@@ -16,6 +16,10 @@ import {
     type PageContent,
 } from './content'
 import type { NewPageDto, PageDto, PlaceDto } from './notes.dto'
+
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
+
+const MAX_RECENT = 5
 
 const isVisible = (userId: string) =>
     or(isNull(pages.ownerId), eq(pages.ownerId, userId))
@@ -41,6 +45,22 @@ export class NotesService {
             .leftJoin(user, eq(user.id, pages.updatedBy))
             .where(isVisible(userId))
             .orderBy(desc(pages.updatedAt), desc(pages.id))
+    }
+
+    listRecent(userId: string) {
+        return db
+            .select({
+                id: pages.id,
+                title: pages.title,
+                icon: pages.icon,
+                isPrivate: summary.isPrivate,
+                editedAt: pageEdits.editedAt,
+            })
+            .from(pageEdits)
+            .innerJoin(pages, eq(pages.id, pageEdits.pageId))
+            .where(and(eq(pageEdits.userId, userId), isVisible(userId)))
+            .orderBy(desc(pageEdits.editedAt), desc(pages.id))
+            .limit(MAX_RECENT)
     }
 
     async search(userId: string, query: string) {
@@ -89,18 +109,23 @@ export class NotesService {
         userId: string,
         { title, parentId, isPrivate, content = emptyContent() }: NewPageDto
     ) {
-        const [created] = await db
-            .insert(pages)
-            .values({
-                title,
-                parentId,
-                ownerId: await this.getOwner(userId, parentId, isPrivate),
-                updatedBy: userId,
-                ...(await this.describe(userId, content)),
-            })
-            .returning({ id: pages.id })
+        const page = {
+            title,
+            parentId,
+            ownerId: await this.getOwner(userId, parentId, isPrivate),
+            updatedBy: userId,
+            ...(await this.describe(userId, content)),
+        }
 
-        return created
+        return db.transaction(async (transaction) => {
+            const [created] = await transaction
+                .insert(pages)
+                .values(page)
+                .returning({ id: pages.id })
+            await this.recordEdit(transaction, userId, created.id)
+
+            return created
+        })
     }
 
     async update(userId: string, id: number, page: PageDto) {
@@ -108,24 +133,28 @@ export class NotesService {
         await this.get(userId, id)
 
         const { photoIds, ...change } = await this.describe(userId, content)
-        const [updated] = await db
-            .update(pages)
-            .set({
-                ...change,
-                title,
-                photoIds: sql`array(select distinct unnest(${pages.photoIds} || ${sql.param(photoIds, pages.photoIds)}))`,
-                version: version + 1,
-                updatedAt: new Date(),
-                updatedBy: userId,
-            })
-            .where(and(eq(pages.id, id), eq(pages.version, version)))
-            .returning({ id: pages.id })
+        await db.transaction(async (transaction) => {
+            const [updated] = await transaction
+                .update(pages)
+                .set({
+                    ...change,
+                    title,
+                    photoIds: sql`array(select distinct unnest(${pages.photoIds} || ${sql.param(photoIds, pages.photoIds)}))`,
+                    version: version + 1,
+                    updatedAt: new Date(),
+                    updatedBy: userId,
+                })
+                .where(and(eq(pages.id, id), eq(pages.version, version)))
+                .returning({ id: pages.id })
 
-        if (!updated) {
-            throw new ConflictException(
-                "Cette page vient d'être modifiée ailleurs"
-            )
-        }
+            if (!updated) {
+                throw new ConflictException(
+                    "Cette page vient d'être modifiée ailleurs"
+                )
+            }
+
+            await this.recordEdit(transaction, userId, id)
+        })
 
         return this.get(userId, id)
     }
@@ -166,6 +195,22 @@ export class NotesService {
         await this.get(userId, id)
         await db.delete(pages).where(eq(pages.id, id))
         await this.photosService.removeUnused()
+    }
+
+    private async recordEdit(
+        transaction: Transaction,
+        userId: string,
+        pageId: number
+    ): Promise<void> {
+        const editedAt = new Date()
+
+        await transaction
+            .insert(pageEdits)
+            .values({ userId, pageId, editedAt })
+            .onConflictDoUpdate({
+                target: [pageEdits.userId, pageEdits.pageId],
+                set: { editedAt },
+            })
     }
 
     private async describe(userId: string, content: PageContent) {

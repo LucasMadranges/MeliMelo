@@ -5,6 +5,7 @@ import {
     integer,
     jsonb,
     pgTable,
+    primaryKey,
     text,
     timestamp,
 } from 'drizzle-orm/pg-core'
@@ -47,4 +48,19 @@ export const pages = pgTable(
         index('pages_parent').on(table.parentId),
         index('pages_owner').on(table.ownerId),
     ]
+)
+
+// Dernière modification de chacun, pour retrouver ses notes récentes
+export const pageEdits = pgTable(
+    'page_edits',
+    {
+        pageId: integer('page_id')
+            .notNull()
+            .references(() => pages.id, { onDelete: 'cascade' }),
+        userId: text('user_id')
+            .notNull()
+            .references(() => user.id, { onDelete: 'cascade' }),
+        editedAt: timestamp('edited_at', { withTimezone: true }).notNull(),
+    },
+    (table) => [primaryKey({ columns: [table.userId, table.pageId] })]
 )

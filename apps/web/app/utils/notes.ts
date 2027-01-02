@@ -1,7 +1,8 @@
 import type { JSONContent } from '@tiptap/vue-3'
 import type { NotePage } from './notes.type'
 import { addDays } from './fitness'
-import { formatFullDate } from './animaux'
+import { formatDateNear, formatFullDate } from './animaux'
+import { formatAge } from './weather'
 
 export const getTitle = ({ title }: { title: string }) => title || 'Sans titre'
 
@@ -65,6 +66,19 @@ export function describeUpdate(
     if (date === addDays(today, -1)) return `Modifié hier${author}`
 
     return `Modifié le ${formatFullDate(date)}${author}`
+}
+
+// Pour l'accueil : plus précis le jour même
+export function describeRecent(editedAt: string, now: number): string {
+    const date = toLocalDate(editedAt)
+    const today = toLocalDate(new Date(now).toISOString())
+
+    if (date === today) {
+        return `Modifiée ${formatAge(now - Date.parse(editedAt))}`
+    }
+    if (date === addDays(today, -1)) return 'Modifiée hier'
+
+    return `Modifiée le ${formatDateNear(date, today)}`
 }
 
 // Adresse complète d'un lien, ou rien si elle n'est pas valable

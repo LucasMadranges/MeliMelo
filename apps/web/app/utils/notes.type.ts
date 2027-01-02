@@ -26,6 +26,15 @@ export interface NoteDraft {
     content: JSONContent
 }
 
+// Note que l'on a modifiée soi-même
+export interface RecentNote {
+    id: number
+    title: string
+    icon: string | null
+    isPrivate: boolean
+    editedAt: string
+}
+
 export interface NoteResult {
     id: number
     title: string

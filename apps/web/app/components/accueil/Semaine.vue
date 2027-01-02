@@ -1,10 +1,5 @@
 <template>
-    <section v-if="items.length">
-        <NuxtLink to="/calendrier" class="title">
-            <h2>Cette semaine</h2>
-            <ChevronRight :size="20" aria-hidden="true" />
-        </NuxtLink>
-
+    <AccueilBloc v-if="items.length" title="Cette semaine" path="/calendrier">
         <ul>
             <li v-for="({ day, item }, index) in shown" :key="index">
                 <span class="day" :class="{ today: day === today }">
@@ -26,11 +21,10 @@
             Voir {{ plural(left, 'autre') }}
             {{ left > 1 ? 'événements' : 'événement' }}
         </NuxtLink>
-    </section>
+    </AccueilBloc>
 </template>
 
 <script setup lang="ts">
-import { ChevronRight } from '@lucide/vue'
 import { getSemaine } from '~/utils/calendrier'
 import type { DayItem } from '~/utils/calendrier.type'
 
@@ -54,33 +48,12 @@ const getCalendrier = (item: DayItem) =>
 </script>
 
 <style scoped>
-section {
-    border-radius: var(--radius-card);
-    background-color: var(--color-card);
-    padding: 4px 16px;
-}
-
-.title,
 .more {
     display: flex;
     align-items: center;
+    justify-content: center;
     min-height: 44px;
     text-decoration: none;
-}
-
-.title {
-    justify-content: space-between;
-    color: var(--color-black);
-
-    h2 {
-        font-family: inherit;
-        font-size: inherit;
-        font-weight: 500;
-    }
-}
-
-.more {
-    justify-content: center;
     color: var(--color-lagoon);
     font-size: var(--text-note);
     font-weight: 500;

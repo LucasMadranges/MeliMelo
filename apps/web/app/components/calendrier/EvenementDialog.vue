@@ -74,7 +74,7 @@
         </UiField>
     </UiFormDialog>
 
-    <UiDialog v-model:open="hasChanged" :title="`${fields.title} a changé`">
+    <UiDialog v-model:open="hasChanged" :title="`${current?.title} a changé`">
         <p>
             Cet événement vient d'être modifié depuis un iPhone. Rien n'a été
             écrasé.

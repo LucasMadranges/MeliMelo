@@ -82,7 +82,7 @@
                 <h3>{{ formatDayTitle(selected) }}</h3>
                 <p>
                     {{
-                        status === 'pending'
+                        ['idle', 'pending'].includes(status)
                             ? 'Chargement…'
                             : 'Rien de prévu ce jour-là.'
                     }}
@@ -218,16 +218,14 @@ main {
     cursor: pointer;
 }
 
-.picker {
-    :deep(h2) {
-        font-size: var(--text-secondary-header);
-    }
+main .picker :deep(h2) {
+    font-size: var(--text-secondary-header);
+}
 
-    :deep(button) {
-        border-radius: var(--radius-round);
-        background-color: var(--color-card);
-        margin: 0;
-    }
+main .picker :deep(button) {
+    border-radius: var(--radius-round);
+    background-color: var(--color-card);
+    margin: 0;
 }
 
 .empty {

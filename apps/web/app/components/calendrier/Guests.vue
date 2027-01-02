@@ -65,7 +65,7 @@ fieldset {
     padding: 4px 16px;
 }
 
-label {
+.people label {
     display: flex;
     align-items: center;
     gap: 12px;

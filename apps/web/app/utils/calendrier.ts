@@ -87,6 +87,28 @@ export function groupByDay(
     )
 }
 
+// Bloc de l'accueil : chaque événement une seule fois, à son premier jour
+export function getSemaine(
+    evenements: Evenement[],
+    autres: Autre[],
+    days: string[]
+): { day: string; item: DayItem }[] {
+    const chats = autres.filter(({ kind }) => kind === 'chat')
+    const seen = new Set<Evenement>()
+
+    return [...groupByDay(evenements, chats, days)].flatMap(([day, items]) =>
+        items
+            .filter((item) => {
+                if (item.type === 'autre') return true
+                if (seen.has(item.evenement)) return false
+                seen.add(item.evenement)
+
+                return true
+            })
+            .map((item) => ({ day, item }))
+    )
+}
+
 // Pastilles sous un jour du mois
 export function getDots(
     items: DayItem[],

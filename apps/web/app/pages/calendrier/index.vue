@@ -137,14 +137,19 @@ import { Cloud, CloudOff, House, Settings } from '@lucide/vue'
 import { formatDayTitle, groupByDay } from '~/utils/calendrier'
 import type { DayItem } from '~/utils/calendrier.type'
 
-const { page, error, status, refresh, today, month, days } = useCalendrier()
+// Jour demandé par l'accueil
+const asked = String(useRoute().query.jour)
+const askedDay = isDate(asked) ? asked : undefined
+
+const { page, error, status, refresh, today, month, days } =
+    useCalendrier(askedDay)
 const {
     data: reglages,
     error: reglagesError,
     refresh: refreshReglages,
 } = useReglages()
 
-const selected = ref(today.value)
+const selected = ref(askedDay ?? today.value)
 const evenementPanel = useTemplateRef('evenementPanel')
 const evenementDialog = useTemplateRef('evenementDialog')
 const reglagesDialog = useTemplateRef('reglagesDialog')

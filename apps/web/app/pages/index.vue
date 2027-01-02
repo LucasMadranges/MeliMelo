@@ -20,15 +20,44 @@
         </header>
 
         <div class="content">
-            <AccueilWeather />
-            <AccueilAnniversaires />
-            <NavigationContainer />
+            <UiFilters
+                v-model="tab"
+                label="Accueil"
+                :options="tabs"
+                class="tabs"
+                fill
+            />
+
+            <div v-show="tab === 'raccourcis'" class="widgets">
+                <AccueilWeather />
+                <AccueilAnniversaires />
+                <AccueilSemaine />
+            </div>
+            <NavigationContainer v-show="tab === 'pages'" />
         </div>
     </main>
 </template>
 
 <script setup lang="ts">
+const YEAR = 365 * 24 * 60 * 60
+
+const tabs = [
+    { value: 'raccourcis' as const, label: 'Raccourcis' },
+    { value: 'pages' as const, label: 'Pages' },
+]
+
 const me = useMe()
+
+// Le dernier onglet ouvert, gardé sur cet appareil
+const saved = useCookie('accueil-onglet', { maxAge: YEAR, refresh: true })
+const tab = ref(saved.value === 'pages' ? saved.value : 'raccourcis')
+
+const save = () => {
+    saved.value = tab.value
+}
+
+onMounted(save)
+watch(tab, save)
 </script>
 
 <style scoped>
@@ -80,6 +109,12 @@ main {
         flex-direction: column;
         gap: 28px;
         padding: 24px var(--page-margin) var(--bottom-margin);
+    }
+
+    .widgets {
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
     }
 }
 </style>

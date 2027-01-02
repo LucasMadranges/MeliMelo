@@ -6,6 +6,7 @@ import {
     getAlerts,
     getDots,
     getMonthDays,
+    getSemaine,
     getTimeInfo,
     groupByDay,
 } from './calendrier'
@@ -188,5 +189,58 @@ describe('fixEnd', () => {
                 endTime: '11:00',
             })
         ).toEqual(['2027-01-12', '11:00'])
+    })
+})
+
+describe('getSemaine', () => {
+    const days = ['2027-01-12', '2027-01-13', '2027-01-14']
+    const getTitles = (evenements: Evenement[], autres: Autre[] = []) =>
+        getSemaine(evenements, autres, days).map(({ day, item }) => [
+            day,
+            item.type === 'autre' ? item.autre.title : item.evenement.title,
+        ])
+
+    it('garde les événements et les rendez-vous des chats, dans l’ordre', () => {
+        expect(
+            getTitles(
+                [
+                    evenement({
+                        title: 'Yoga',
+                        start: '2027-01-13',
+                        end: '2027-01-13',
+                    }),
+                    evenement(),
+                ],
+                [
+                    autre(),
+                    autre({ kind: 'anniversaire', title: 'Julie' }),
+                    autre({
+                        kind: 'chat',
+                        title: 'Moka : vaccin',
+                        time: '08:00',
+                    }),
+                ]
+            )
+        ).toEqual([
+            ['2027-01-12', 'Moka : vaccin'],
+            ['2027-01-12', 'Dentiste'],
+            ['2027-01-13', 'Yoga'],
+        ])
+    })
+
+    it('montre une seule fois un événement de plusieurs jours', () => {
+        const trip = {
+            title: 'Voyage',
+            end: '2027-01-20',
+            startTime: null,
+            endTime: null,
+        }
+
+        expect(
+            getTitles([evenement({ ...trip, start: '2027-01-13' })])
+        ).toEqual([['2027-01-13', 'Voyage']])
+        expect(
+            getTitles([evenement({ ...trip, start: '2027-01-10' })])
+        ).toEqual([['2027-01-12', 'Voyage']])
     })
 })

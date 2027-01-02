@@ -118,10 +118,8 @@ const today = getToday()
 // Dans l'adresse, pour retrouver la même semaine en revenant d'une recette
 const week = computed(() => {
     const asked = String(route.query.semaine)
-    const isDate =
-        /^\d{4}-\d{2}-\d{2}$/.test(asked) && !Number.isNaN(Date.parse(asked))
 
-    return getWeek(isDate ? asked : today).start
+    return getWeek(isDate(asked) ? asked : today).start
 })
 const title = computed(() => formatWeek(week.value, today))
 const period = computed(() => formatPeriod(week.value, addDays(week.value, 6)))

@@ -64,3 +64,7 @@ export const monthNames = Array.from({ length: 12 }, (_, index) =>
         timeZone: 'UTC',
     })
 )
+
+// Date venue de l'adresse de la page
+export const isDate = (text: string) =>
+    /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(Date.parse(text))

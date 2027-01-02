@@ -1,3 +1,5 @@
+import type { ComputedRef, Ref } from 'vue'
+import { addDays } from '~/utils/fitness'
 import type {
     Calendrier,
     CalendrierPage,
@@ -16,23 +18,24 @@ const empty = (): CalendrierPage => ({
     calendriers: [],
 })
 
-// Mois affiché, relu régulièrement car il change aussi depuis l'iPhone
-export const useCalendrier = () => {
+// Jours affichés, relus régulièrement car ils changent aussi depuis l'iPhone
+const useDays = (
+    key: string,
+    today: Ref<string>,
+    days: ComputedRef<string[]>
+) => {
     const api = useApi(calendrierURL)
-    const today = ref(getToday())
-    const month = ref(today.value.slice(0, 7))
-    const days = computed(() => getMonthDays(month.value))
     let loadedAt = 0
     let timer: ReturnType<typeof setInterval> | undefined
 
-    // iCloud peut être lent : le mois s'affiche sans l'attendre
+    // iCloud peut être lent : la page s'affiche sans l'attendre
     const {
         data: page,
         error,
         status,
         refresh,
     } = useAsyncData(
-        'calendrier',
+        key,
         async () => {
             const result = await api<CalendrierPage>('', {
                 query: { from: days.value[0], to: days.value.at(-1) },
@@ -41,7 +44,7 @@ export const useCalendrier = () => {
 
             return result
         },
-        { default: empty, lazy: true, server: false, watch: [month] }
+        { default: empty, lazy: true, server: false, watch: [days] }
     )
 
     const refreshIfOlder = (age: number) => {
@@ -64,7 +67,25 @@ export const useCalendrier = () => {
         document.removeEventListener('visibilitychange', checkOnReturn)
     })
 
-    return { page, error, status, refresh, today, month, days }
+    return { page, error, status, refresh }
+}
+
+export const useCalendrier = (day?: string) => {
+    const today = ref(getToday())
+    const month = ref((day ?? today.value).slice(0, 7))
+    const days = computed(() => getMonthDays(month.value))
+
+    return { ...useDays('calendrier', today, days), today, month, days }
+}
+
+// Aujourd'hui et les six jours suivants, pour l'accueil
+export const useSemaine = () => {
+    const today = ref(getToday())
+    const days = computed(() =>
+        Array.from({ length: 7 }, (_, index) => addDays(today.value, index))
+    )
+
+    return { ...useDays('calendrier-semaine', today, days), today, days }
 }
 
 export const useCalendriers = () => {

@@ -1,8 +1,8 @@
 <template>
     <component
-        :is="item.type === 'autre' ? NuxtLink : 'button'"
-        :to="item.type === 'autre' ? item.autre.path : undefined"
-        :type="item.type === 'autre' ? undefined : 'button'"
+        :is="link ? NuxtLink : 'button'"
+        :to="link"
+        :type="link ? undefined : 'button'"
         class="row"
     >
         <span
@@ -45,9 +45,15 @@ const props = defineProps<{
     item: DayItem
     day: string
     calendrier?: Calendrier
+    // Page ouverte par un événement, sinon c'est un bouton
+    path?: string
 }>()
 
 const icons = { anniversaire: Cake, chat: Cat, repas: Utensils }
+
+const link = computed(() =>
+    props.item.type === 'autre' ? props.item.autre.path : props.path
+)
 
 const title = computed(() =>
     props.item.type === 'autre'

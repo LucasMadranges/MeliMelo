@@ -10,6 +10,7 @@ import { randomUUID } from 'node:crypto'
 import { db } from '../../database/database'
 import {
     chats,
+    medicaments,
     pages,
     personnes,
     photos,
@@ -92,6 +93,7 @@ export class PhotosService {
             .where(
                 sql`${photos.createdAt} < now() - interval '1 hour'
                 and not exists (select from ${chats} where ${chats.photoId} = ${photos.id})
+                and not exists (select from ${medicaments} where ${medicaments.photoId} = ${photos.id})
                 and not exists (select from ${pages} where ${photos.id} = any(${pages.photoIds}))
                 and not exists (select from ${personnes} where ${personnes.photoId} = ${photos.id})
                 and not exists (select from ${plats} where ${plats.photoId} = ${photos.id})

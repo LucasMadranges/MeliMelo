@@ -9,5 +9,6 @@ import { PlatsPrevusService } from './plats-prevus.service'
     imports: [FrigoModule, IngredientsModule],
     controllers: [CoursesController],
     providers: [ArticlesService, PlatsPrevusService],
+    exports: [ArticlesService],
 })
 export class CoursesModule {}

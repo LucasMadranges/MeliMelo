@@ -36,12 +36,22 @@ export class ArticlesService {
 
     create({ rayon, code, ...item }: ArticleDto) {
         return db.transaction(async (transaction) => {
-            const [id] = await this.add(transaction, [item])
-            await this.setRayon(transaction, item.name, rayon)
+            const id = await this.addToRayon(transaction, item, rayon)
             if (code) await this.codesService.save(transaction, code, item)
 
             return { id }
         })
+    }
+
+    async addToRayon(
+        transaction: Transaction,
+        item: Item,
+        rayon: ArticleDto['rayon']
+    ): Promise<number> {
+        const [id] = await this.add(transaction, [item])
+        await this.setRayon(transaction, item.name, rayon)
+
+        return id
     }
 
     // Un article pas encore acheté s'additionne, si les unités vont ensemble

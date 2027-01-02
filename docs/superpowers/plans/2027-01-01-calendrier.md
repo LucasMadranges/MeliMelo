@@ -13,6 +13,7 @@
 ## Règles
 
 - Chacun connecte son compte iCloud avec un mot de passe d'app et choisit les calendriers à afficher
+- On voit si un calendrier est partagé. On peut en créer un et inviter une personne en choisissant son compte dans l'app (`MKCALENDAR`, puis `POST` de `CS:share`, essayés avec succès). Si son iCloud n'est pas relié, on demande son e-mail iCloud. L'identifiant Apple d'une personne n'est jamais montré à l'autre
 - Chacun ne voit que ses calendriers. Un calendrier partagé dans iCloud apparaît donc chez les deux
 - Ajouter, modifier ou supprimer dans Méli Mélo agit aussitôt dans iCloud. Si iCloud refuse, rien ne change et un message s'affiche
 - Un événement a un titre, un calendrier, des dates, et si on veut des heures, un lieu, des notes et une alerte
@@ -57,7 +58,7 @@ Expected: chaque action répond OK, l'événement et son alerte apparaissent sur
 
 ### Task 1: Maquettes
 
-- [ ] **Step 1:** Dans Figma, page « Pages », nouvelle section « 12 · Calendrier » : le mois avec la liste du jour choisi, un jour vide, le détail d'un événement, ajouter, modifier, un événement répété, connecter iCloud, choisir les calendriers, iCloud indisponible
+- [ ] **Step 1:** Dans Figma, page « Pages », nouvelle section « 14 · Calendrier » : le mois avec la liste du jour choisi, un jour vide, le détail d'un événement, ajouter, modifier, un événement répété, connecter iCloud, choisir les calendriers, iCloud indisponible
 - [ ] **Step 2:** Le bouton « Ajouter au calendrier » dans la section Animaux
 - [ ] **Step 3:** Validation de Lucas, puis ticket GitHub « Page Calendrier » avec les règles
 
@@ -95,7 +96,7 @@ updateIcs(ics: string, fields: EvenementFields): string
 
 ### Task 3: Connexion à iCloud et lecture
 
-**Files:** Create `apps/api/src/database/calendrier.schema.ts`, migration `0012_calendrier`, et dans `modules/calendrier/` : `secret.ts`, `icloud.client.ts`, `icloud.service.ts`, `calendrier.service.ts`, `calendrier.controller.ts`, `calendrier.dto.ts`, `calendrier.module.ts`. Modify `app.module.ts`, `schema.ts`, `.env.example`, la CI. Test `secret.spec.ts`, `calendrier.spec.ts`
+**Files:** Create `apps/api/src/database/calendrier.schema.ts`, migration `0014_calendrier`, et dans `modules/calendrier/` : `secret.ts`, `icloud.client.ts`, `icloud.service.ts`, `calendrier.service.ts`, `calendrier.controller.ts`, `calendrier.dto.ts`, `calendrier.module.ts`. Modify `app.module.ts`, `schema.ts`, `.env.example`, la CI. Test `secret.spec.ts`, `calendrier.spec.ts`
 
 **Interfaces:**
 

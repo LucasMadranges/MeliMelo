@@ -30,6 +30,7 @@ const rayonPlaces: Record<Rayon, Place | null> = {
     surgeles: 'congelateur',
     boissons: 'placards',
     maison: null,
+    pharmacie: null,
     animaux: null,
     autre: 'placards',
 }

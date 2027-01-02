@@ -16,6 +16,7 @@ import { FitnessModule } from './modules/fitness/fitness.module'
 import { FrigoModule } from './modules/frigo/frigo.module'
 import { MeModule } from './modules/me/me.module'
 import { NotesModule } from './modules/notes/notes.module'
+import { PharmacieModule } from './modules/pharmacie/pharmacie.module'
 import { RecettesModule } from './modules/recettes/recettes.module'
 import { WeatherModule } from './modules/weather/weather.module'
 
@@ -38,6 +39,7 @@ import { WeatherModule } from './modules/weather/weather.module'
         FrigoModule,
         MeModule,
         NotesModule,
+        PharmacieModule,
         RecettesModule,
         WeatherModule,
     ],

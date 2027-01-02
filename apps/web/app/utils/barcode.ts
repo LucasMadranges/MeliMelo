@@ -2,6 +2,8 @@ import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url'
 import writerUrl from 'zxing-wasm/writer/zxing_writer.wasm?url'
 import { normalizeCode } from './frigo'
 import type { CarteCode, CarteFormat } from './fidelite.type'
+import { parseBoiteCode } from './pharmacie'
+import type { BoiteCode } from './pharmacie.type'
 import { closePhoto, loadPhoto } from './photo'
 
 // Assez grand pour lire les barres, sans remplir la mémoire du téléphone
@@ -77,6 +79,32 @@ export async function readBarcode(file: File): Promise<string | null> {
     })
 
     return barcode?.isValid ? normalizeCode(barcode.text) : null
+}
+
+// Le code carré d'un médicament donne aussi sa date. Les autres produits n'ont
+// qu'un code-barres
+export async function readBoiteCode(file: File): Promise<BoiteCode | null> {
+    const [pixels, readBarcodes] = await Promise.all([
+        getPixels(file),
+        loadReader(),
+    ])
+    const barcodes = (
+        await readBarcodes(pixels, {
+            formats: ['DataMatrix', 'EAN13'],
+            tryHarder: true,
+            textMode: 'Plain',
+        })
+    ).filter(({ isValid }) => isValid)
+
+    for (const { format, text } of barcodes) {
+        const boite = format === 'DataMatrix' ? parseBoiteCode(text) : null
+
+        if (boite) return boite
+    }
+
+    const barcode = barcodes.find(({ format }) => format === 'EAN13')
+
+    return barcode ? { code: barcode.text, expiresOn: null } : null
 }
 
 const writeCode = async ({ code, format }: CarteCode) => {

@@ -48,6 +48,7 @@ export const rayon = pgEnum('rayon', [
     'surgeles',
     'boissons',
     'maison',
+    'pharmacie',
     'animaux',
     'autre',
 ])

@@ -10,6 +10,7 @@ export type Rayon =
     | 'surgeles'
     | 'boissons'
     | 'maison'
+    | 'pharmacie'
     | 'animaux'
     | 'autre'
 

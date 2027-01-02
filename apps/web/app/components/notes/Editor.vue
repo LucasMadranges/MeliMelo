@@ -35,19 +35,18 @@
 </template>
 
 <script setup lang="ts">
-import { EditorContent, type JSONContent, useEditor } from '@tiptap/vue-3'
-import { TextSelection } from '@tiptap/pm/state'
+import type { HocuspocusProvider } from '@hocuspocus/provider'
+import { EditorContent, useEditor } from '@tiptap/vue-3'
 import { extensions } from '~/utils/editor'
-import { isSameContent, trimContent } from '~/utils/notes'
+import { getDirectExtensions } from '~/utils/editor-direct'
 import type { BlockType } from './blocks.type'
 
 const props = defineProps<{
-    // Remplace le texte quand il change, à l'ouverture ou après l'autre
-    content?: JSONContent
+    provider: HocuspocusProvider
+    isPrivate: boolean
 }>()
 
 const emit = defineEmits<{
-    change: [content: JSONContent]
     subPage: []
 }>()
 
@@ -58,24 +57,18 @@ const isLinking = ref(false)
 const photoInput = useTemplateRef('photoInput')
 const { loading, errorMessage, send } = useRequest()
 const api = useApi('/api')
-
-let last = props.content
+const me = useMe()
 
 const editor = useEditor({
-    extensions,
-    content: props.content,
+    extensions: [
+        ...extensions,
+        ...getDirectExtensions(props.provider, me.value!, props.isPrivate),
+    ],
     editorProps: {
         attributes: { 'aria-label': 'Contenu de la page' },
         // Garde la ligne écrite au-dessus de la barre d'outils
         scrollThreshold: { top: 0, right: 0, bottom: 140, left: 0 },
         scrollMargin: { top: 24, right: 0, bottom: 160, left: 0 },
-    },
-    onUpdate: ({ editor }) => {
-        const content = trimContent(editor.getJSON())
-        if (isSameContent(content, last)) return
-
-        last = content
-        emit('change', content)
     },
     onFocus: () => {
         isWriting.value = true
@@ -84,24 +77,6 @@ const editor = useEditor({
         isWriting.value = false
     },
 })
-
-watch(
-    () => props.content,
-    (content) => {
-        if (!editor.value || !content) return
-
-        const { from, to } = editor.value.state.selection
-        last = content
-        editor.value.commands.setContent(content, { emitUpdate: false })
-        // Sans ça, le curseur partirait à la fin
-        const { doc, tr } = editor.value.state
-        const at = (place: number) =>
-            doc.resolve(Math.min(place, doc.content.size))
-        editor.value.view.dispatch(
-            tr.setSelection(TextSelection.between(at(from), at(to)))
-        )
-    }
-)
 
 const openLink = () => {
     isFormatting.value = false
@@ -192,6 +167,7 @@ defineExpose({
 
 :deep(.tiptap) {
     min-height: 160px;
+    caret-color: var(--color-lagoon);
     overflow-wrap: anywhere;
     outline: none;
 
@@ -358,6 +334,48 @@ defineExpose({
 
     .selectedCell {
         background-color: var(--color-lagoon-soft);
+    }
+
+    .caret {
+        position: relative;
+        margin: 0 -1px;
+        border-left: 2px solid var(--color);
+        pointer-events: none;
+    }
+
+    .label {
+        position: absolute;
+        bottom: 100%;
+        left: -2px;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+
+        border-radius: var(--radius-round);
+        background-color: var(--color);
+        padding: 2px 8px 2px 2px;
+        color: white;
+        font-family: var(--font-family);
+        font-size: 11px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+        user-select: none;
+    }
+
+    .face {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: var(--radius-round);
+        background-color: var(--color-amber-soft);
+        width: 18px;
+        height: 18px;
+        color: var(--color-black);
+        object-fit: cover;
     }
 
     .is-editor-empty:first-child::before {

@@ -36,6 +36,8 @@ export default defineNuxtConfig({
     },
     // Adresse du Mac sur le réseau local (nom-du-mac.local)
     vite: { server: { allowedHosts: ['.local'] } },
+    // Pour server/api/notes/direct.ts
+    nitro: { experimental: { websocket: true } },
     routeRules: {
         '/api/**': {
             proxy: `${process.env.API_URL ?? 'http://127.0.0.1:4000'}/api/**`,

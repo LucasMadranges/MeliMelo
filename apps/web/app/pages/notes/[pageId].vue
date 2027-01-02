@@ -21,9 +21,14 @@
         </UiHeader>
 
         <UiPage :error="error">
-            <template v-if="note && page">
-                <p v-if="problem" class="problem" role="alert">
-                    {{ problem }}
+            <template v-if="page">
+                <p v-if="status === 'offline'" class="offline" role="status">
+                    Pas de connexion. Continue d'écrire et garde la page
+                    ouverte&nbsp;: tout partira au retour du réseau.
+                </p>
+                <p v-if="status === 'refused'" class="problem" role="alert">
+                    Cette page a été supprimée ou n'est plus partagée avec toi.
+                    Copie ton texte si tu veux le garder.
                 </p>
 
                 <div class="title">
@@ -33,20 +38,27 @@
                     <textarea
                         ref="titleField"
                         :value="title"
+                        :readonly="!isReady"
                         rows="1"
                         maxlength="200"
                         aria-label="Titre"
                         placeholder="Sans titre"
-                        @input="changeTitle"
+                        @input="typeTitle"
                         @keydown.enter.prevent="editor?.focus()"
                     ></textarea>
-                    <p v-if="!hasChanged">{{ describeUpdate(page, today) }}</p>
+                    <NotesPeople v-if="people.length" :people="people" />
+                    <p v-else-if="!hasChanged">
+                        {{ describeUpdate(page, today) }}
+                    </p>
                 </div>
 
+                <!-- key : change d'extensions en devenant privée ou partagée -->
                 <NotesEditor
+                    v-if="isReady && provider"
                     ref="editor"
-                    :content="incoming"
-                    @change="change({ content: $event })"
+                    :key="`${page.isPrivate}`"
+                    :provider="provider"
+                    :is-private="page.isPrivate"
                     @sub-page="addSubPage"
                 />
 
@@ -83,12 +95,6 @@
                     :refresh="refresh"
                     @removed="quit"
                 />
-                <NotesConflictDialog
-                    :other="other"
-                    :loading="resolving"
-                    :error-message="conflictError"
-                    @resolve="resolveConflict"
-                />
             </template>
         </UiPage>
     </main>
@@ -96,6 +102,7 @@
 
 <script setup lang="ts">
 import { ChevronRight, Ellipsis } from '@lucide/vue'
+import { moveCaret } from '~/utils/direct'
 import { getToday } from '~/utils/month'
 import {
     describeUpdate,
@@ -107,23 +114,17 @@ import {
 const id = Number(useRoute().params.pageId)
 const list = useNotes(`page-${id}`)
 const {
-    loaded,
-    start,
-    note,
+    provider,
     title,
     status,
+    isReady,
     hasChanged,
-    incoming,
-    change,
-    flush,
+    people,
+    changeTitle,
+    save,
     stop,
-    other,
-    resolve,
-    conflictError,
-    resolving,
-} = useNote(id)
+} = useNote(id, () => page.value?.title ?? '')
 const { create, errorMessage: creationError, loading: creating } = useNewNote()
-const me = useMe()
 
 const titleField = useTemplateRef('titleField')
 const editor = useTemplateRef('editor')
@@ -136,62 +137,56 @@ const resizeTitle = () => {
     titleField.value.style.height = `${titleField.value.scrollHeight}px`
 }
 
-onMounted(() => {
-    resizeTitle()
-    // Page toute neuve : on commence par son titre
-    if (note.value && !title.value) titleField.value?.focus()
-})
-watch(title, resizeTitle, { flush: 'post' })
+onMounted(resizeTitle)
 
-await Promise.all([list, loaded])
-start()
+await list
 
-const { data: pages, refresh, error: listError } = list
-const error = computed(() => loaded.error.value ?? listError.value)
+const { data: pages, refresh, error } = list
+const today = getToday()
+const page = computed(() => pages.value.find((item) => item.id === id))
 
-if (loaded.error.value?.statusCode === 404 || Number.isNaN(id)) {
+if (!error.value && !page.value) {
     throw createError({ statusCode: 404, fatal: true })
 }
 
-const today = getToday()
-const page = computed(() => pages.value.find((item) => item.id === id))
+// Page toute neuve : on commence par son titre
+watch(isReady, () => title.value || titleField.value?.focus(), {
+    flush: 'post',
+})
+watch(title, async (text, before) => {
+    const field = titleField.value
+    // Modifié par l'autre pendant qu'on l'écrit
+    const isMoved =
+        field && field === document.activeElement && field.value !== text
+    const caret = isMoved ? moveCaret(before, text, field.selectionStart) : 0
+
+    await nextTick()
+    resizeTitle()
+    if (isMoved) field.setSelectionRange(caret, caret)
+})
+
 const subPages = computed(() => getSubPages(pages.value, id))
 
 const headerTitle = computed(() => {
     if (!page.value) return 'Notes'
-    if (['waiting', 'saving'].includes(status.value)) return 'Enregistrement…'
-    if (status.value !== 'saved') return 'Non enregistré'
+    if (status.value === 'offline') return 'Reconnexion…'
+    if (status.value === 'refused') return 'Non enregistré'
+    if (status.value === 'saving') return 'Enregistrement…'
 
     return hasChanged.value ? 'Enregistré' : getSpaceName(page.value)
 })
-const problem = computed(
-    () =>
-        ({
-            offline:
-                "Pas de connexion : garde cette page ouverte, l'app réessaie toute seule.",
-            removed:
-                'Cette page a été supprimée. Copie ton texte si tu veux le garder.',
-            refused: 'Cette page est trop longue pour être enregistrée.',
-        })[status.value as string]
-)
-
-const changeTitle = (event: Event) => {
+const typeTitle = (event: Event) => {
     const field = event.target as HTMLTextAreaElement
-    change({ title: field.value.replace(/\n/g, ' ') })
+    changeTitle(field.value.replace(/\n/g, ' '))
 }
 
 const openOptions = async () => {
-    await flush()
+    await save()
     options.value?.open()
 }
 
 const addSubPage = () =>
     create({ parentId: id, isPrivate: page.value!.isPrivate })
-
-const resolveConflict = async (isMine: boolean) => {
-    await resolve(isMine, me.value?.firstName ?? '')
-    await refresh()
-}
 
 const quit = async () => {
     const parentId = page.value?.parentId
@@ -219,6 +214,13 @@ main {
     background-color: var(--color-card);
     padding: 12px;
     cursor: pointer;
+}
+
+.offline {
+    border-radius: var(--radius-card);
+    background-color: var(--color-amber-soft);
+    padding: 12px 16px;
+    font-size: var(--text-note);
 }
 
 .problem {

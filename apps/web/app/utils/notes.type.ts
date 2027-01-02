@@ -1,5 +1,3 @@
-import type { JSONContent } from '@tiptap/vue-3'
-
 export type Espace = 'partage' | 'prive'
 
 // Page telle qu'elle apparaît dans les listes
@@ -13,17 +11,6 @@ export interface NotePage {
     updatedAt: string
     // Prénom, vide si le compte a été supprimé
     updatedBy: string | null
-}
-
-export interface NoteDetail extends NotePage {
-    content: JSONContent
-    // Augmente à chaque enregistrement
-    version: number
-}
-
-export interface NoteDraft {
-    title: string
-    content: JSONContent
 }
 
 // Note que l'on a modifiée soi-même

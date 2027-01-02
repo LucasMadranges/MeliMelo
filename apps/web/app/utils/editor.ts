@@ -67,6 +67,8 @@ export const extensions = [
         heading: { levels: [2, 3] },
         code: false,
         codeBlock: false,
+        // Remplacé par celui de l'écriture à deux
+        undoRedo: false,
         link: {
             defaultProtocol: 'https',
             HTMLAttributes: {

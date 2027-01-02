@@ -39,6 +39,7 @@ interface Page {
     icloud: string
     evenements: { url: string; etag: string; title: string; start: string }[]
     autres: object[]
+    calendriers: Item[]
 }
 
 const host = 'https://icloud.test'
@@ -314,7 +315,10 @@ describe('Calendrier', () => {
                 icloud: icl,
                 evenements: [],
             })
-            expect((await getReglages(alice)).calendriers).toHaveLength(3)
+            expect((await getPage(alice)).calendriers).toHaveLength(3)
+            expect(
+                (await alice<Item[]>('get', 'calendriers')).body
+            ).toHaveLength(3)
         })
 
         it('ajoute anniversaires, chats et repas, même sans iCloud', async () => {
@@ -322,6 +326,7 @@ describe('Calendrier', () => {
                 name: 'Lou',
                 day: 12,
                 month: 1,
+                year: 1997,
                 groupe: 'amis',
             })
             const [chat] = await db
@@ -338,6 +343,7 @@ describe('Calendrier', () => {
                 reason: 'Vaccin',
                 date: '2027-01-14',
                 time: '14:30',
+                vet: 'Clinique',
             })
             const [plat] = await db
                 .insert(plats)
@@ -362,12 +368,19 @@ describe('Calendrier', () => {
 
             const page = await getPage(bob)
             expect(page.icloud).toBe('absent')
+            expect(page.calendriers).toEqual([])
             expect(page.autres).toMatchObject([
-                { kind: 'anniversaire', title: 'Lou', date: '2027-01-12' },
-                { kind: 'repas', title: 'Gratin', moment: 'soir' },
+                {
+                    kind: 'anniversaire',
+                    title: 'Anniversaire de Lou',
+                    details: '30 ans',
+                    date: '2027-01-12',
+                },
+                { kind: 'repas', title: 'Gratin', details: 'Repas du soir' },
                 {
                     kind: 'chat',
-                    title: 'Vaccin · Moka',
+                    title: 'Moka : Vaccin',
+                    details: 'Clinique',
                     time: '14:30',
                     path: `/animaux/${chat.id}/rendez-vous`,
                 },

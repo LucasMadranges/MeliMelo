@@ -18,6 +18,12 @@ const defaults: AutresSettings = {
     repas: false,
 }
 
+const getAge = (age: number) => `${age} an${age > 1 ? 's' : ''}`
+
+// « d'Alice », mais « de Julie »
+const of = (name: string) =>
+    /^[aeiouyhàâéèêëîïôùûœæ]/i.test(name) ? `d'${name}` : `de ${name}`
+
 // Ce qui vient de Méli Mélo, sans être envoyé à iCloud
 @Injectable()
 export class AutresService {
@@ -57,10 +63,14 @@ export class AutresService {
                 .filter((date) => date >= from && date <= to)
                 .map((date) => ({
                     kind: 'anniversaire' as const,
-                    title: personne.name,
+                    title: `Anniversaire ${of(personne.name)}`,
+                    details:
+                        personne.year === null ||
+                        Number(date.slice(0, 4)) <= personne.year
+                            ? null
+                            : getAge(Number(date.slice(0, 4)) - personne.year),
                     date,
                     time: null,
-                    moment: null,
                     path: `/anniversaires/${personne.id}`,
                 }))
         )
@@ -72,6 +82,7 @@ export class AutresService {
                 reason: rendezVous.reason,
                 date: rendezVous.date,
                 time: rendezVous.time,
+                vet: rendezVous.vet,
                 chatId: chats.id,
                 chat: chats.name,
             })
@@ -79,12 +90,12 @@ export class AutresService {
             .innerJoin(chats, eq(chats.id, rendezVous.chatId))
             .where(between(rendezVous.date, from, to))
 
-        return list.map(({ reason, date, time, chatId, chat }) => ({
+        return list.map(({ reason, date, time, vet, chatId, chat }) => ({
             kind: 'chat',
-            title: `${reason} · ${chat}`,
+            title: `${chat} : ${reason}`,
+            details: vet,
             date,
             time,
-            moment: null,
             path: `/animaux/${chatId}/rendez-vous`,
         }))
     }
@@ -104,9 +115,9 @@ export class AutresService {
         return list.map(({ date, moment, platId, name }) => ({
             kind: 'repas',
             title: name,
+            details: `Repas du ${moment}`,
             date,
             time: null,
-            moment,
             path: `/recettes/plats/${platId}`,
         }))
     }

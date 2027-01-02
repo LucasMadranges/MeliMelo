@@ -27,7 +27,8 @@ import { IcloudService } from './icloud.service'
 import { createIcs, isRecurring, readEvents, updateIcs, withUid } from './ics'
 
 const MAX_DAYS = 62
-const CACHE = 5 * 60 * 1000
+// Évite de tout relire en passant d'un mois à l'autre
+const CACHE = 60 * 1000
 
 @Injectable()
 export class CalendrierService {
@@ -49,14 +50,15 @@ export class CalendrierService {
             throw new BadRequestException("La période n'est pas valide")
         }
 
-        const [{ icloud, result }, autres] = await Promise.all([
+        const [{ icloud, result }, autres, calendriers] = await Promise.all([
             this.icloudService.read(userId, (login) =>
                 this.listEvenements(userId, login, from, to)
             ),
             this.autresService.list(userId, from, to),
+            this.icloudService.list(userId),
         ])
 
-        return { icloud, evenements: result ?? [], autres }
+        return { icloud, evenements: result ?? [], autres, calendriers }
     }
 
     async getReglages(userId: string) {
@@ -109,6 +111,10 @@ export class CalendrierService {
     async unlink(userId: string): Promise<void> {
         await this.icloudService.unlink(userId)
         this.cache.clear()
+    }
+
+    listCalendars(userId: string) {
+        return this.icloudService.list(userId)
     }
 
     createCalendar(userId: string, calendrier: CalendrierDto) {

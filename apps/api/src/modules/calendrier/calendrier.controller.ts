@@ -53,6 +53,11 @@ export class CalendrierController {
         return this.calendrierService.unlink(userId)
     }
 
+    @Get('calendriers')
+    listCalendars(@UserId() userId: string) {
+        return this.calendrierService.listCalendars(userId)
+    }
+
     @Post('calendriers')
     createCalendar(
         @UserId() userId: string,

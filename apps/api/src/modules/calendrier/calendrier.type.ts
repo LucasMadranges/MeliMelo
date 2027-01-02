@@ -32,9 +32,9 @@ export interface AutresSettings {
 export interface Autre {
     kind: 'anniversaire' | 'chat' | 'repas'
     title: string
+    details: string | null
     date: string
     time: string | null
-    moment: 'midi' | 'soir' | null
     // Page de l'app à ouvrir
     path: string
 }

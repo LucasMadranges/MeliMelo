@@ -19,15 +19,29 @@
                     @click="openForm(item)"
                 />
 
-                <UiButton
-                    v-if="item.address"
-                    look="secondary"
-                    class="directions"
-                    @click="openDirections(item.address)"
-                >
-                    <Navigation :size="20" />
-                    Itinéraire
-                </UiButton>
+                <div class="actions">
+                    <UiButton
+                        v-if="item.address"
+                        look="secondary"
+                        @click="openDirections(item.address)"
+                    >
+                        <Navigation :size="20" />
+                        Itinéraire
+                    </UiButton>
+                    <UiButton
+                        v-if="canAddToCalendrier"
+                        look="secondary"
+                        :disabled="added.includes(item.id)"
+                        @click="addToCalendrier(item)"
+                    >
+                        <CalendarPlus :size="20" />
+                        {{
+                            added.includes(item.id)
+                                ? 'Ajouté au calendrier'
+                                : 'Ajouter au calendrier'
+                        }}
+                    </UiButton>
+                </div>
             </div>
         </UiList>
 
@@ -86,18 +100,26 @@
                 ></textarea>
             </UiField>
         </UiFormDialog>
+
+        <CalendrierEvenementDialog
+            ref="evenementDialog"
+            :calendriers="calendriers"
+            @saved="added.push(addedId)"
+        />
     </AnimauxPage>
 </template>
 
 <script setup lang="ts">
-import { Navigation, Stethoscope } from '@lucide/vue'
+import { CalendarPlus, Navigation, Stethoscope } from '@lucide/vue'
 import type { RendezVous } from '~/utils/animaux.type'
 
 const today = getToday()
-const [chat, { data: rendezVous, error, refresh }] = await Promise.all([
-    useChat(),
-    useChatItems<RendezVous>('rendez-vous'),
-])
+const [chat, { data: rendezVous, error, refresh }, { data: calendriers }] =
+    await Promise.all([
+        useChat(),
+        useChatItems<RendezVous>('rendez-vous'),
+        useCalendriers(),
+    ])
 
 const form = useChatItemForm('rendez-vous', refresh)
 const fields = reactive({
@@ -129,14 +151,43 @@ const openForm = (item?: RendezVous) => {
     form.open(item?.id)
 }
 
+// Le bouton attend qu'un calendrier iCloud soit relié
+const canAddToCalendrier = computed(() =>
+    calendriers.value.some(({ isShown, isReadOnly }) => isShown && !isReadOnly)
+)
+const evenementDialog = useTemplateRef('evenementDialog')
+const added = ref<number[]>([])
+let addedId = 0
+
+const addToCalendrier = (item: RendezVous) => {
+    addedId = item.id
+    evenementDialog.value?.open({
+        title: `${chat.value?.name} : ${item.reason}`,
+        start: item.date,
+        startTime: item.time,
+        place: item.address,
+        notes: item.notes,
+    })
+}
+
 const openDirections = (address: string) =>
     window.open(getDirectionsUrl(address, navigator.userAgent), '_blank')
 </script>
 
 <style scoped>
-.directions {
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
     margin: 4px 0 12px;
-    min-height: 44px;
-    padding: 8px 24px;
+
+    &:empty {
+        display: none;
+    }
+
+    > * {
+        min-height: 44px;
+        padding: 8px 24px;
+    }
 }
 </style>
